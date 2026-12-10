@@ -1,11 +1,13 @@
 #!/bin/bash
-# Removes deck-tv from a Steam Deck: the library entries and their artwork,
-# the Twitch browser profile (logins included) and the add-on.
+# Removes deck-tv from a Steam Deck: its library entries (Twitch, and
+# YouTube if added) and their artwork, the Twitch browser profile (logins
+# included) and the add-on.
 #
 #   uninstall.sh                   entries are removed only if Steam is closed
 #   uninstall.sh --restart-steam   closes Steam for a few seconds to remove them
-#   uninstall.sh ... --apps        also uninstalls VacuumTube and Chromium
+#   uninstall.sh ... --apps        also uninstalls Chromium
 #
+# VacuumTube is a separate app and stays; remove it in Discover if you like.
 # This folder itself is left for you to delete.
 set -euo pipefail
 
@@ -17,7 +19,7 @@ for arg in "$@"; do
     case "$arg" in
         --restart-steam) restart_steam=1 ;;
         --apps) apps=1 ;;
-        *) sed -n '2,10s/^# \{0,1\}//p' "$0"; exit 2 ;;
+        *) sed -n '2,12s/^# \{0,1\}//p' "$0"; exit 2 ;;
     esac
 done
 
@@ -53,6 +55,9 @@ fi
 
 if [ "$apps" = 1 ]; then
     echo "== Apps"
-    flatpak uninstall --user -y rocks.shy.VacuumTube org.chromium.Chromium || true
+    flatpak uninstall --user -y org.chromium.Chromium || true
+fi
+if flatpak info rocks.shy.VacuumTube >/dev/null 2>&1; then
+    echo "VacuumTube is still installed; it is a separate app (remove it in Discover if you like)."
 fi
 echo "Done."

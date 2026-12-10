@@ -1,25 +1,31 @@
 #!/bin/bash
-# Installs deck-tv on a Steam Deck: the two apps, the Twitch add-on and the
-# YouTube and Twitch entries in the Game Mode library. Safe to run again.
+# Installs deck-tv on a Steam Deck: Chromium, the Twitch add-on and the
+# Twitch entry in the Game Mode library. Safe to run again.
 #
-#   setup.sh                   install; adds the library entries only if
-#                              Steam is closed
-#   setup.sh --restart-steam   also closes Steam for a few seconds to add
-#                              the library entries, then starts it again
+#   setup.sh [--restart-steam] [--youtube]
+#
+#   --restart-steam   close Steam for a few seconds to add the library
+#                     entries, then start it again (needed while Steam runs)
+#   --youtube         convenience: also install VacuumTube, a separate
+#                     project, from Flathub and add a YouTube entry for it
 set -euo pipefail
 
 DECK_TV="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
 CHROMIUM_DATA="$HOME/.var/app/org.chromium.Chromium/deck-tv"
 restart_steam=0
-case "${1:-}" in
-    --restart-steam) restart_steam=1 ;;
-    "") ;;
-    *) sed -n '2,8s/^# \{0,1\}//p' "$0"; exit 2 ;;
-esac
+entries=(twitch)
+apps=(org.chromium.Chromium)
+for arg in "$@"; do
+    case "$arg" in
+        --restart-steam) restart_steam=1 ;;
+        --youtube) entries+=(youtube); apps+=(rocks.shy.VacuumTube) ;;
+        *) sed -n '2,11s/^# \{0,1\}//p' "$0"; exit 2 ;;
+    esac
+done
 
 echo "== Apps (Flathub)"
 flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-for app in rocks.shy.VacuumTube org.chromium.Chromium; do
+for app in "${apps[@]}"; do
     if flatpak info "$app" >/dev/null 2>&1; then
         echo "$app already installed"
     else
@@ -48,12 +54,12 @@ else
 fi
 
 echo "== Library entries"
-if [ "$restart_steam" = 0 ] && python3 "$DECK_TV/steam_shortcuts.py" check; then
+if [ "$restart_steam" = 0 ] && python3 "$DECK_TV/steam_shortcuts.py" check "${entries[@]}"; then
     echo "already in the library"
 elif ! pgrep -x steam >/dev/null; then
-    python3 "$DECK_TV/steam_shortcuts.py" add
+    python3 "$DECK_TV/steam_shortcuts.py" add "${entries[@]}"
 elif [ "$restart_steam" = 1 ]; then
-    "$DECK_TV/with-steam-stopped.sh" python3 "$DECK_TV/steam_shortcuts.py" add
+    "$DECK_TV/with-steam-stopped.sh" python3 "$DECK_TV/steam_shortcuts.py" add "${entries[@]}"
 else
     echo "Steam is running, so the entries were not added."
     echo "Run again with --restart-steam (Steam closes for a few seconds)."

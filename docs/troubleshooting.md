@@ -105,17 +105,19 @@ deck-tv relies on a few things that an app or Steam update could change:
 | If this changes | What stops working | What still works |
 | --- | --- | --- |
 | Chromium stops loading add-ons from the command line (Google Chrome already did; Chromium hasn't) | Automatic keyboard, phone-style touch, L1/R1, hidden pointer | Twitch itself, taps, **Steam + X** for the keyboard |
-| Steam changes how it sets the touch mode | Taps in Twitch may only move the pointer | YouTube; the trackpad and buttons in Twitch |
+| Steam changes how it sets the touch mode | Taps in Twitch may only move the pointer | The trackpad and buttons in Twitch |
 | Twitch changes its mobile site | Layout, possibly the mobile site itself | The desktop site, with the same add-on |
-| YouTube blocks VacuumTube's ad blocking | Ad blocking | Everything else in VacuumTube |
 
-Open an issue with what you see if one of these happens.
+Open an issue with what you see if one of these happens. Problems with the
+optional YouTube entry are VacuumTube's: report them in
+[its issue tracker](https://github.com/shy1132/VacuumTube/issues), unless
+the entry itself doesn't start.
 
 ## Starting from scratch
 
 ```sh
 ~/deck-tv/deck/uninstall.sh --restart-steam      # or ~/deck-tv/uninstall.sh
-~/deck-tv/deck/setup.sh --restart-steam
+~/deck-tv/deck/setup.sh --restart-steam          # add --youtube if you had the YouTube entry
 ```
 
 This also signs you out of Twitch.

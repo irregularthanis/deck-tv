@@ -1,12 +1,15 @@
 # deck-tv
 
-YouTube and Twitch as two entries in the Steam Deck's Game Mode library,
-built to be used with touch alone: start them like a game, tap and swipe like
-on a phone, type with the Steam on-screen keyboard, and quit with
-**Steam → Exit game**. Made for watching on a treadmill or exercise bike, but
-it works anywhere the Deck is in your hands or on a stand.
+Twitch on the Steam Deck in Game Mode, behaving like the mobile app: it
+starts from the library like a game, you tap and swipe as on a phone, text
+fields open the Steam on-screen keyboard, and **Steam → Exit game** closes
+it.
 
-![The two library entries](docs/images/library-art.png)
+Optionally, setup can also add YouTube through
+[VacuumTube](https://github.com/shy1132/VacuumTube), as a convenience. See
+[YouTube (optional)](#youtube-optional).
+
+![Library artwork: Twitch, and YouTube when added](docs/images/library-art.png)
 
 - [What you get](#what-you-get)
 - [Requirements](#requirements)
@@ -14,6 +17,7 @@ it works anywhere the Deck is in your hands or on a stand.
   - [On the Deck](#on-the-deck)
   - [From another computer](#from-another-computer)
 - [Using it](#using-it)
+- [YouTube (optional)](#youtube-optional)
 - [Settings](#settings)
 - [Updating](#updating)
 - [Uninstall](#uninstall)
@@ -22,21 +26,23 @@ it works anywhere the Deck is in your hands or on a stand.
 
 ## What you get
 
-| Library entry | What it runs | Highlights |
-| --- | --- | --- |
-| **YouTube** | [VacuumTube](https://github.com/shy1132/VacuumTube) from Flathub: YouTube's own TV interface in a desktop wrapper | Big touch targets, YouTube's on-screen keyboard for search, built-in ad blocking (on by default), optional SponsorBlock |
-| **Twitch** | Chromium from Flathub, full screen on Twitch's mobile site | Phone-style scrolling, dark mode, the Steam keyboard opens when you tap a text field, **L1/R1** go back/forward, no mouse pointer, a browser profile of its own |
+A **Twitch** entry in the Game Mode library, with its own artwork. It opens
+Chromium full screen on Twitch's mobile site, in a browser profile of its
+own, with:
 
-Both entries get their own artwork, so they look like any other game in the
-library.
+- phone-style touch: tap to click, swipe to scroll with momentum, no text
+  selection when you drag;
+- the Steam on-screen keyboard opening when you tap a text field (search,
+  chat, login);
+- **L1/R1** for back and forward, since full-screen mode has no toolbar;
+- dark mode, and no mouse pointer on screen.
 
 ## Requirements
 
 - A Steam Deck running SteamOS 3.x. deck-tv was built and tested on
   SteamOS 3.9.5; other SteamOS handhelds may work, but haven't been tried.
-- An internet connection for the first setup: it installs VacuumTube and
-  Chromium from Flathub (around 1 GB together, less if their runtimes are
-  already installed).
+- An internet connection for the first setup: it installs Chromium from
+  Flathub (several hundred MB, less if its runtime is already installed).
 - A few minutes in Desktop Mode, or ssh access from another computer.
 
 Nothing is installed outside your home folder, and no root password is
@@ -44,12 +50,15 @@ needed.
 
 ## Install
 
-The installer adds the two library entries to Steam's list of non-Steam
-games. Steam keeps that list in memory and writes it back when it closes, so
-the entries can only be added while Steam is closed: with
-`--restart-steam` the installer closes Steam for a few seconds and starts it
-again. **Don't run it in the middle of a game.** A backup of the previous
-list is kept next to it as `shortcuts.vdf.before-deck-tv`.
+The installer adds the library entry to Steam's list of non-Steam games.
+Steam keeps that list in memory and writes it back when it closes, so
+entries can only be added while Steam is closed: with `--restart-steam` the
+installer closes Steam for a few seconds and starts it again. **Don't run it
+in the middle of a game.** A backup of the previous list is kept next to it
+as `shortcuts.vdf.before-deck-tv`.
+
+Add `--youtube` to any setup or install command below to also get the
+YouTube entry; see [YouTube (optional)](#youtube-optional).
 
 ### On the Deck
 
@@ -63,9 +72,9 @@ list is kept next to it as `shortcuts.vdf.before-deck-tv`.
 
    Without git, download the ZIP from the green **Code** button on GitHub,
    extract it, and run `deck/setup.sh --restart-steam` from the extracted
-   folder. Keep the folder: the library entries start the launchers in it.
+   folder. Keep the folder: the library entry starts the launcher in it.
 3. Switch back to Game Mode (the **Return to Gaming Mode** icon on the
-   desktop). YouTube and Twitch are in the library, under **Non-Steam**.
+   desktop). Twitch is in the library, under **Non-Steam**.
 
 ### From another computer
 
@@ -89,28 +98,34 @@ Game Mode can stay open while it runs.
 
 ## Using it
 
-**YouTube**
-
-- Sign in from VacuumTube's settings if you want your subscriptions; YouTube
-  Premium works as usual.
-- Search uses YouTube's own on-screen keyboard, so the Steam keyboard is
-  rarely needed.
-- VacuumTube's own settings (ad blocking, SponsorBlock and so on) are in
-  YouTube's settings menu. For workouts, turn on **Block Continue Watching**:
-  it stops YouTube pausing with "Video paused. Continue watching?" when you
-  haven't touched the screen for a while.
-
-**Twitch**
-
 - Tap **Log in** to sign in once; the login stays in deck-tv's own Chromium
   profile.
-- Tap any text field (search, chat, login) and the Steam on-screen keyboard
-  opens. If it doesn't, press **Steam + X**.
+- Tap any text field and the Steam on-screen keyboard opens. If it doesn't,
+  press **Steam + X**.
 - Swipe to scroll, as on a phone.
 - **L1** goes back a page, **R1** forward. The first press after starting may
   only wake the controller up; press again.
+- Quit with **Steam button → Exit game**.
 
-**Both**: quit with **Steam button → Exit game**.
+## YouTube (optional)
+
+For YouTube, deck-tv has nothing of its own to add.
+[VacuumTube](https://github.com/shy1132/VacuumTube) by shy1132 already does
+the job: it wraps YouTube's own TV interface, starts full screen in Game
+Mode, and has touch and controller support, an on-screen keyboard, ad
+blocking and SponsorBlock. It is a separate project, with its own licence
+and its own [issue tracker](https://github.com/shy1132/VacuumTube/issues);
+please report YouTube problems there, not here.
+
+`--youtube` is only a convenience. It installs VacuumTube unchanged from
+Flathub and adds a **YouTube** library entry with artwork matching
+deck-tv's. You get the same result without deck-tv by installing VacuumTube
+from Discover in Desktop Mode, then right-clicking it in the application
+menu and choosing **Add to Steam**.
+
+A tip for long sessions: VacuumTube's **Block Continue Watching** setting
+stops YouTube from pausing with "Video paused. Continue watching?" when you
+haven't touched the screen for a while.
 
 ## Settings
 
@@ -123,8 +138,6 @@ URL=https://m.twitch.tv/directory/following   # start page (default https://m.tw
 EXTRA_FLAGS=(--mute-audio)                    # more Chromium switches
 ```
 
-YouTube has no deck-tv settings; use VacuumTube's own.
-
 ## Updating
 
 **deck-tv**: in the folder you installed from, `git pull`, then run setup
@@ -132,28 +145,29 @@ again (`deck/setup.sh` on the Deck, or `./install.sh deck@steamdeck` from
 another computer). Close Twitch first. Setup leaves library entries that are
 already there alone, so `--restart-steam` isn't needed.
 
-**VacuumTube and Chromium** update through Discover in Desktop Mode, or with
-`flatpak update --user`. deck-tv's options live in its launchers, not in the
-apps, so they survive these updates.
+**Chromium** (and VacuumTube, if you added it) updates through Discover in
+Desktop Mode, or with `flatpak update --user`. deck-tv's options live in its
+launcher, not in the app, so they survive these updates.
 
 **SteamOS updates** don't touch any of this: everything is in your home
-folder.
+folder, which SteamOS updates leave alone.
 
-What an update could break, and what still works then, is in
+What an app or Steam update could break, and what still works then, is in
 [Troubleshooting](docs/troubleshooting.md#after-an-update).
 
 ## Uninstall
 
-With YouTube and Twitch closed, in Konsole on the Deck (or over ssh):
+With Twitch (and YouTube) closed, in Konsole on the Deck or over ssh:
 
 ```sh
 ~/deck-tv/deck/uninstall.sh --restart-steam    # if you cloned the repo on the Deck
 ~/deck-tv/uninstall.sh --restart-steam         # if you installed with install.sh
 ```
 
-This removes the two library entries and their artwork, deck-tv's Chromium
+This removes deck-tv's library entries and their artwork, its Chromium
 profile (including your Twitch login), the add-on and the settings file. Add
-`--apps` to uninstall VacuumTube and Chromium too. Then delete the `deck-tv`
+`--apps` to uninstall Chromium too. VacuumTube, if you added it, stays: it's
+a separate app, which you can remove in Discover. Then delete the `deck-tv`
 folder.
 
 ## More documentation
@@ -167,9 +181,10 @@ folder.
 
 ## Licence and credits
 
-MIT; see [LICENSE](LICENSE).
+deck-tv is MIT-licensed; see [LICENSE](LICENSE).
 
-YouTube in Game Mode is [VacuumTube](https://github.com/shy1132/VacuumTube)
-by shy1132 (MIT), installed unchanged from Flathub. deck-tv is not affiliated
-with or endorsed by Valve, YouTube, Google or Twitch; the library artwork is
-original and doesn't use their logos.
+[VacuumTube](https://github.com/shy1132/VacuumTube) is by shy1132 and
+contributors, MIT-licensed, and isn't part of deck-tv; `--youtube` only
+installs it from Flathub. deck-tv is not affiliated with or endorsed by
+Valve, Twitch, YouTube or Google; the library artwork is original and
+doesn't use their logos.

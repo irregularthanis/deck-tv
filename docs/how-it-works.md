@@ -5,7 +5,7 @@ What each part of deck-tv does, and which Game Mode problem it solves.
 - [Overview](#overview)
 - [Files](#files)
 - [Library entries](#library-entries)
-- [YouTube](#youtube)
+- [YouTube (optional)](#youtube-optional)
 - [Twitch](#twitch)
   - [Chromium switches](#chromium-switches)
   - [Touch](#touch)
@@ -20,9 +20,8 @@ In Game Mode, Steam's compositor (gamescope) shows one app at a time, full
 screen, and Steam handles the controls. Desktop apps run there, but they were
 written for a mouse and keyboard: browsers show a toolbar you can't reach,
 take the touchscreen for a mouse, and never ask for the on-screen keyboard.
-deck-tv picks apps that already suit a TV-like screen where it can (YouTube)
-and fills in the rest with a small browser add-on and two launcher scripts
-(Twitch).
+deck-tv makes Twitch's mobile site in Chromium behave like the mobile app,
+with a small browser add-on, a keyboard helper and a launcher script.
 
 ## Files
 
@@ -32,7 +31,7 @@ and fills in the rest with a small browser add-on and two launcher scripts
 | `deck/uninstall.sh` | Deck | Removes what setup added |
 | `deck/with-steam-stopped.sh` | Deck | Closes Steam, runs a command, starts Steam again |
 | `deck/steam_shortcuts.py` | Deck | Reads and writes Steam's `shortcuts.vdf`, copies the artwork |
-| `deck/bin/youtube` | Deck | Launcher for the YouTube entry |
+| `deck/bin/youtube` | Deck | Launcher for the optional YouTube entry (runs VacuumTube) |
 | `deck/bin/twitch` | Deck | Launcher for the Twitch entry |
 | `deck/bin/osk-helper.py` | Deck | Opens the Steam keyboard when the add-on asks |
 | `deck/osk-extension/` | Deck (Chromium) | The add-on: keyboard requests, touch, L1/R1, pointer |
@@ -44,14 +43,16 @@ and fills in the rest with a small browser add-on and two launcher scripts
 
 Non-Steam games live in `~/.local/share/Steam/userdata/<user>/config/shortcuts.vdf`,
 a binary key/value file. `steam_shortcuts.py` reads it, adds or updates an
-entry named YouTube and one named Twitch whose program is the launcher in
-`deck/bin/`, and writes it back. It never touches other entries; adding and
-then removing the two entries gives back the original file byte for byte.
+entry named Twitch (and, with `--youtube`, one named YouTube) whose program
+is the launcher in `deck/bin/`, and writes it back. It never touches other
+entries; adding and then removing deck-tv's entries gives back the original
+file byte for byte.
 
 Each entry has an app ID. A new entry gets the ID older Steam versions
 computed for shortcuts (a CRC32 of the program path and name, with the top
 bit set; current Steam accepts any ID); an entry that is already there keeps
-its ID, so play time and artwork stay with it. The artwork goes to `config/grid/` under that ID: `<id>p.png`
+its ID, so play time and artwork stay with it. The artwork goes to
+`config/grid/` under that ID: `<id>p.png`
 (portrait, library grid), `<id>.png` (wide, recent games), `<id>_hero.png`
 (banner), `<id>_logo.png` and `<id>_icon.png`.
 
@@ -60,15 +61,18 @@ undo any change made while it runs. That is why entries are only changed
 while Steam is closed (`with-steam-stopped.sh`). In Game Mode, Steam's
 session starts it again by itself.
 
-## YouTube
+## YouTube (optional)
 
-`deck/bin/youtube` runs `flatpak run rocks.shy.VacuumTube`. VacuumTube
-wraps YouTube's TV interface (youtube.com/tv, the one consoles and smart TVs
-use) in Electron. That interface was designed for a 10-foot screen, so its
-targets are large, it has its own on-screen keyboard, and VacuumTube adds
-touch and controller support. VacuumTube detects Game Mode from the
-`SteamOS=1` and `SteamGamepadUI=1` variables Steam sets, and starts full
-screen. deck-tv changes nothing in it.
+With `--youtube`, setup installs
+[VacuumTube](https://github.com/shy1132/VacuumTube), a separate project by
+shy1132, from Flathub, and adds a library entry whose launcher,
+`deck/bin/youtube`, is one line: `flatpak run rocks.shy.VacuumTube`.
+VacuumTube does all the work itself: it detects Game Mode from the
+`SteamOS=1` and `SteamGamepadUI=1` variables Steam sets and starts full
+screen, and YouTube's TV interface it wraps already has large targets, its
+own on-screen keyboard and touch support. deck-tv changes nothing in it;
+the entry is the same as VacuumTube's **Add to Steam** in Desktop Mode, plus
+artwork.
 
 ## Twitch
 

@@ -2,7 +2,9 @@
 # Installs deck-tv on a Steam Deck from another computer over ssh: copies
 # deck/ to ~/deck-tv on the Deck and runs its setup.sh there.
 #
-#   ./install.sh [user@host] [--restart-steam]    default host: deck@steamdeck
+#   ./install.sh [user@host] [--restart-steam] [--youtube]
+#
+# The options are setup.sh's (see deck/setup.sh); default host: deck@steamdeck
 #
 # The Deck needs ssh turned on (see README). With a password instead of a
 # key, install sshpass and run:  SSHPASS='your password' ./install.sh ...

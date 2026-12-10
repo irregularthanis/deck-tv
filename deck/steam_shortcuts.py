@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
-"""Add or update the YouTube and Twitch entries in Steam's non-Steam games.
+"""Add or update deck-tv's entries in Steam's non-Steam games.
 
 Edits userdata/<user>/config/shortcuts.vdf (binary VDF) and copies the
 artwork into userdata/<user>/config/grid. Steam rewrites shortcuts.vdf from
-memory, so this refuses to run while Steam is running.
+memory, so add and remove refuse to run while Steam is running.
 
-    steam_shortcuts.py add      add or update both entries (Steam stopped)
-    steam_shortcuts.py list     print the non-Steam entries
-    steam_shortcuts.py check    exit 0 if every user already has both entries
-    steam_shortcuts.py remove   remove both entries and their artwork (Steam stopped)
+    steam_shortcuts.py add [ENTRY...]     add or update entries (default: twitch)
+    steam_shortcuts.py check [ENTRY...]   exit 0 if every Steam user has them
+    steam_shortcuts.py remove             remove all deck-tv entries and artwork
+    steam_shortcuts.py list               print the non-Steam entries
+
+ENTRY is twitch or youtube.
 """
 import shutil
 import subprocess
@@ -98,7 +100,7 @@ def user_dirs():
             if d.is_dir() and d.name.isdigit() and d.name != "0"]
 
 
-def add(user):
+def add(user, entries):
     cfg = user / "config"
     cfg.mkdir(exist_ok=True)
     path = cfg / "shortcuts.vdf"
@@ -107,7 +109,7 @@ def add(user):
     grid = cfg / "grid"
     grid.mkdir(exist_ok=True)
 
-    for entry in ENTRIES:
+    for entry in entries:
         exe = f'"{entry["exe"]}"'
         found = next((k for k, v in shortcuts.items()
                       if isinstance(v, dict) and v.get("AppName") == entry["name"]
@@ -179,6 +181,11 @@ def remove(user):
 
 def main():
     cmd = sys.argv[1] if len(sys.argv) > 1 else "list"
+    keys = sys.argv[2:] or ["twitch"]
+    unknown = set(keys) - {e["key"] for e in ENTRIES}
+    if unknown:
+        sys.exit(f"unknown entry {', '.join(sorted(unknown))}; use twitch or youtube")
+    chosen = [e for e in ENTRIES if e["key"] in keys]
     users = user_dirs()
     if not users:
         sys.exit("no Steam user found under " + str(STEAM / "userdata"))
@@ -191,16 +198,18 @@ def main():
             names = {(v.get("AppName"), v.get("Exe")) for v in
                      load(user / "config/shortcuts.vdf").get("shortcuts", {}).values()
                      if isinstance(v, dict)}
-            if any((e["name"], f'"{e["exe"]}"') not in names for e in ENTRIES):
+            if any((e["name"], f'"{e["exe"]}"') not in names for e in chosen):
                 sys.exit(1)
     elif cmd in ("add", "remove"):
         if steam_running():
             sys.exit("Steam is running: it would overwrite shortcuts.vdf. Stop it first.")
         for user in users:
-            (add if cmd == "add" else remove)(user)
+            if cmd == "add":
+                add(user, chosen)
+            else:
+                remove(user)
     else:
         sys.exit(__doc__)
-
 
 if __name__ == "__main__":
     main()
