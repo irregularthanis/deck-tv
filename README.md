@@ -19,6 +19,7 @@ Optionally, setup can also add YouTube through
 - [Using it](#using-it)
 - [YouTube (optional)](#youtube-optional)
 - [Settings](#settings)
+  - [Your own artwork](#your-own-artwork)
 - [Updating](#updating)
 - [Uninstall](#uninstall)
 - [More documentation](#more-documentation)
@@ -139,6 +140,27 @@ URL=https://m.twitch.tv/directory/following   # start page (default https://m.tw
 EXTRA_FLAGS=(--mute-audio)                    # more Chromium switches
 ```
 
+### Your own artwork
+
+deck-tv's library artwork is deliberately plain. To use other images (for
+example the services' official logos, which deck-tv can't ship), put them in
+`~/.config/deck-tv/art/` on the Deck, named like the files in
+[`deck/art/`](deck/art):
+
+| File | Size | Shown as |
+| --- | --- | --- |
+| `twitchp.png` | 600×900 | portrait tile in the library grid |
+| `twitch.png` | 920×430 | wide tile (recent games) |
+| `twitch_hero.png` | 1920×620 | banner on the game's page |
+| `twitch_logo.png` | transparent, about 800×300 | logo over the banner |
+| `twitch_icon.png` | 256×256 | icon |
+
+and the same with `youtube` for the YouTube entry. Any file you leave out
+falls back to deck-tv's. Then run setup with `--restart-steam`: it copies
+your images into Steam's artwork folder and restarts Steam, so the library
+shows them. Setup uses your files every time it writes the entries, and
+`uninstall.sh` leaves the folder alone.
+
 ## Updating
 
 **deck-tv**: in the folder you installed from, `git pull`, then run setup
@@ -166,7 +188,8 @@ With Twitch (and YouTube) closed, in Konsole on the Deck or over ssh:
 ```
 
 This removes deck-tv's library entries and their artwork, its Chromium
-profile (including your Twitch login), the add-on and the settings file. Add
+profile (including your Twitch login), the add-on and the settings file;
+your own artwork in `~/.config/deck-tv/art/` stays. Add
 `--apps` to uninstall Chromium too. VacuumTube, if you added it, stays: it's
 a separate app, which you can remove in Discover. Then delete the `deck-tv`
 folder.

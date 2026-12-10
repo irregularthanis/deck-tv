@@ -62,6 +62,11 @@ class SteamUser:
         self.vdf = self.user / "config" / "shortcuts.vdf"
         if data is not None:
             self.vdf.write_bytes(data)
+        # never pick up the developer's own ~/.config/deck-tv/art
+        self.custom_art = self.dir / "custom-art"
+        patcher = mock.patch.object(ss, "CUSTOM_ART", self.custom_art)
+        patcher.start()
+        test.addCleanup(patcher.stop)
 
     def entries(self):
         return list(ss.load(self.vdf)["shortcuts"].values())
@@ -195,6 +200,39 @@ class RemoveEntries(unittest.TestCase):
         quiet(ss.remove, user.user)
         self.assertEqual(user.vdf.read_bytes(), FIXTURE)
         self.assertFalse(user.vdf.with_suffix(".vdf.before-deck-tv").exists())
+
+
+class CustomArtwork(unittest.TestCase):
+    def grid_bytes(self, user, suffix):
+        appid = next(e["appid"] for e in user.entries() if e["AppName"] == "Twitch") & 0xFFFFFFFF
+        return (user.user / "config" / "grid" / f"{appid}{suffix}.png").read_bytes()
+
+    def test_own_file_replaces_the_default(self):
+        user = SteamUser(self)
+        user.custom_art.mkdir()
+        (user.custom_art / "twitchp.png").write_bytes(b"my portrait")
+        quiet(ss.add, user.user, TWITCH)
+        self.assertEqual(self.grid_bytes(user, "p"), b"my portrait")
+
+    def test_missing_files_fall_back_to_defaults(self):
+        user = SteamUser(self)
+        user.custom_art.mkdir()
+        (user.custom_art / "twitchp.png").write_bytes(b"my portrait")
+        quiet(ss.add, user.user, TWITCH)
+        self.assertEqual(self.grid_bytes(user, "_hero"), (DECK / "art" / "twitch_hero.png").read_bytes())
+
+    def test_re_adding_keeps_own_artwork(self):
+        user = SteamUser(self)
+        user.custom_art.mkdir()
+        (user.custom_art / "twitch_logo.png").write_bytes(b"my logo")
+        quiet(ss.add, user.user, TWITCH)
+        quiet(ss.add, user.user, TWITCH)
+        self.assertEqual(self.grid_bytes(user, "_logo"), b"my logo")
+
+    def test_without_folder_uses_defaults(self):
+        user = SteamUser(self)
+        quiet(ss.add, user.user, TWITCH)
+        self.assertEqual(self.grid_bytes(user, "p"), (DECK / "art" / "twitchp.png").read_bytes())
 
 
 class CommandLine(unittest.TestCase):

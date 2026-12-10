@@ -23,7 +23,7 @@ JavaScript syntax (the latter needs Node), and runs the Python tests in
   against a sample assembled byte by byte from the format; adding entries
   twice, keeping an existing entry's ID and play time, removing entries and
   getting the original file back, leaving other games alone, refusing to
-  write while Steam runs.
+  write while Steam runs, and using your own artwork where present.
 - `test_osk_helper.py`: the keyboard helper with a fake `steam` command:
   what it runs, the 0.8-second debounce, rejected paths and methods,
   listening on 127.0.0.1 only, exiting with its launcher.
@@ -45,6 +45,9 @@ a release. It takes about five minutes. Commands run over ssh or in Konsole.
       (grid, banner and logo).
 - [ ] Running `deck/setup.sh` again reports everything as already done and
       doesn't touch Steam.
+- [ ] With an image in `~/.config/deck-tv/art/` (for example
+      `twitchp.png`), `deck/setup.sh --restart-steam` shows it in the
+      library, and the other images stay deck-tv's.
 
 ### Twitch
 
@@ -87,6 +90,7 @@ With `deck/setup.sh --restart-steam --youtube`:
 ### Uninstall
 
 - [ ] `deck/uninstall.sh --restart-steam` removes the entries and their
-      artwork from the library, and the Twitch login with them.
+      artwork from the library, and the Twitch login with them;
+      `~/.config/deck-tv/art/` is still there.
 - [ ] Other non-Steam games are still there, with their artwork.
 - [ ] `deck/setup.sh --restart-steam` afterwards installs cleanly again.
