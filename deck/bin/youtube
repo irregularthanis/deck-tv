@@ -1,0 +1,4 @@
+#!/bin/bash
+# YouTube for Game Mode: VacuumTube (YouTube's TV interface) from Flathub.
+# VacuumTube sees SteamOS=1 and SteamGamepadUI=1 and starts full screen.
+exec flatpak run rocks.shy.VacuumTube "$@"

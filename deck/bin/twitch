@@ -1,0 +1,55 @@
+#!/bin/bash
+# Twitch for Game Mode: Chromium full screen on Twitch's mobile site, in its
+# own profile, with the deck-tv add-on (Steam keyboard, touch, L1/R1).
+#
+#   twitch [URL]     settings: ~/.config/deck-tv/twitch.conf (see README)
+set -u
+
+DECK_TV="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
+CHROMIUM_DATA="$HOME/.var/app/org.chromium.Chromium/deck-tv"
+PORT=47811  # the add-on's background.js posts to this port
+URL="https://m.twitch.tv/"
+SCALE=1.5
+# A phone browser's identity, so Twitch serves its touch-first mobile site.
+USER_AGENT="Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
+# Gamescope touch mode while Twitch runs: 4 = real touch events (mouse
+# emulation moves the pointer but Chromium misses the taps).
+TOUCH_MODE=4
+RESTORE_TOUCH_MODE=1  # Steam's usual mode (tap = left click), set again on exit
+EXTRA_FLAGS=()  # more Chromium flags, e.g. from twitch.conf
+[ -f "$HOME/.config/deck-tv/twitch.conf" ] && . "$HOME/.config/deck-tv/twitch.conf"
+URL="${1:-$URL}"
+
+touch_mode() {
+    DISPLAY=:0 xprop -root -f STEAM_TOUCH_CLICK_MODE 32c -set STEAM_TOUCH_CLICK_MODE "$1" 2>/dev/null
+}
+
+python3 "$DECK_TV/bin/osk-helper.py" --port "$PORT" --parent $$ &
+helper=$!
+trap 'kill "$helper" 2>/dev/null' EXIT
+# Put Steam's touch mode back once this launcher is gone. Steam kills the
+# launcher on Exit game before a trap could run, so a separate watcher does it.
+# (Not "the mode found at start": a session that was cut short can leave 4.)
+setsid sh -c 'while kill -0 "$1" 2>/dev/null; do sleep 1; done
+    DISPLAY=:0 xprop -root -f STEAM_TOUCH_CLICK_MODE 32c -set STEAM_TOUCH_CLICK_MODE "$2"' \
+    sh $$ "$RESTORE_TOUCH_MODE" </dev/null >/dev/null 2>&1 &
+# Steam sets its own mode as the game window gets focus, so set ours after that.
+(sleep 4; touch_mode "$TOUCH_MODE"; sleep 6; touch_mode "$TOUCH_MODE") &
+
+flatpak run org.chromium.Chromium \
+    --user-data-dir="$CHROMIUM_DATA/profile" \
+    --load-extension="$CHROMIUM_DATA/osk-extension" \
+    --silent-debugger-extension-api \
+    --kiosk "$URL" \
+    --ozone-platform=x11 \
+    --force-device-scale-factor="$SCALE" \
+    --user-agent="$USER_AGENT" \
+    --force-dark-mode \
+    --touch-events=enabled \
+    --password-store=basic \
+    --no-first-run --no-default-browser-check \
+    --autoplay-policy=no-user-gesture-required \
+    --disable-features=Translate,TranslateUI,MediaRouter \
+    --enable-features=VaapiVideoDecoder,VaapiVideoDecodeLinuxGL,AcceleratedVideoDecodeLinuxGL,OverscrollHistoryNavigation \
+    --ignore-gpu-blocklist \
+    "${EXTRA_FLAGS[@]}"

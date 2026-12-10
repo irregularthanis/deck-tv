@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "Deck TV keyboard",
+  "version": "1.1",
+  "description": "Deck TV: Steam keyboard on text fields, phone touch emulation, L1/R1 back/forward, hidden pointer.",
+  "host_permissions": [
+    "http://127.0.0.1/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "all_frames": true,
+      "run_at": "document_start"
+    }
+  ],
+  "permissions": [
+    "debugger"
+  ]
+}

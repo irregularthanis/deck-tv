@@ -1,0 +1,158 @@
+# How it works
+
+What each part of deck-tv does, and which Game Mode problem it solves.
+
+- [Overview](#overview)
+- [Files](#files)
+- [Library entries](#library-entries)
+- [YouTube](#youtube)
+- [Twitch](#twitch)
+  - [Chromium switches](#chromium-switches)
+  - [Touch](#touch)
+  - [Steam on-screen keyboard](#steam-on-screen-keyboard)
+  - [L1 and R1](#l1-and-r1)
+  - [Mouse pointer](#mouse-pointer)
+- [Setup details](#setup-details)
+
+## Overview
+
+In Game Mode, Steam's compositor (gamescope) shows one app at a time, full
+screen, and Steam handles the controls. Desktop apps run there, but they were
+written for a mouse and keyboard: browsers show a toolbar you can't reach,
+take the touchscreen for a mouse, and never ask for the on-screen keyboard.
+deck-tv picks apps that already suit a TV-like screen where it can (YouTube)
+and fills in the rest with a small browser add-on and two launcher scripts
+(Twitch).
+
+## Files
+
+| Path | Runs on | Purpose |
+| --- | --- | --- |
+| `deck/setup.sh` | Deck | Installs the apps, the add-on and the library entries |
+| `deck/uninstall.sh` | Deck | Removes what setup added |
+| `deck/with-steam-stopped.sh` | Deck | Closes Steam, runs a command, starts Steam again |
+| `deck/steam_shortcuts.py` | Deck | Reads and writes Steam's `shortcuts.vdf`, copies the artwork |
+| `deck/bin/youtube` | Deck | Launcher for the YouTube entry |
+| `deck/bin/twitch` | Deck | Launcher for the Twitch entry |
+| `deck/bin/osk-helper.py` | Deck | Opens the Steam keyboard when the add-on asks |
+| `deck/osk-extension/` | Deck (Chromium) | The add-on: keyboard requests, touch, L1/R1, pointer |
+| `deck/art/` | Deck | Library artwork (generated) |
+| `install.sh` | Other computer | Copies `deck/` to the Deck over ssh and runs setup |
+| `tools/make_art.py` | Other computer | Draws the artwork in `deck/art/` (needs Pillow and Noto Sans) |
+
+## Library entries
+
+Non-Steam games live in `~/.local/share/Steam/userdata/<user>/config/shortcuts.vdf`,
+a binary key/value file. `steam_shortcuts.py` reads it, adds or updates an
+entry named YouTube and one named Twitch whose program is the launcher in
+`deck/bin/`, and writes it back. It never touches other entries; adding and
+then removing the two entries gives back the original file byte for byte.
+
+Each entry has an app ID. A new entry gets the ID older Steam versions
+computed for shortcuts (a CRC32 of the program path and name, with the top
+bit set; current Steam accepts any ID); an entry that is already there keeps
+its ID, so play time and artwork stay with it. The artwork goes to `config/grid/` under that ID: `<id>p.png`
+(portrait, library grid), `<id>.png` (wide, recent games), `<id>_hero.png`
+(banner), `<id>_logo.png` and `<id>_icon.png`.
+
+Steam holds the list in memory and writes it out when it closes, which would
+undo any change made while it runs. That is why entries are only changed
+while Steam is closed (`with-steam-stopped.sh`). In Game Mode, Steam's
+session starts it again by itself.
+
+## YouTube
+
+`deck/bin/youtube` runs `flatpak run rocks.shy.VacuumTube`. VacuumTube
+wraps YouTube's TV interface (youtube.com/tv, the one consoles and smart TVs
+use) in Electron. That interface was designed for a 10-foot screen, so its
+targets are large, it has its own on-screen keyboard, and VacuumTube adds
+touch and controller support. VacuumTube detects Game Mode from the
+`SteamOS=1` and `SteamGamepadUI=1` variables Steam sets, and starts full
+screen. deck-tv changes nothing in it.
+
+## Twitch
+
+`deck/bin/twitch`:
+
+1. starts `osk-helper.py`;
+2. starts a watcher that will put Steam's touch mode back when the launcher
+   ends, and switches the touch mode for Twitch after a few seconds (see
+   [Touch](#touch));
+3. runs Chromium with deck-tv's own profile
+   (`~/.var/app/org.chromium.Chromium/deck-tv/profile`) and the add-on.
+
+### Chromium switches
+
+| Switch | Why |
+| --- | --- |
+| `--kiosk https://m.twitch.tv/` | Full screen, no toolbar or tabs |
+| `--user-agent=<Android Chrome>` | Twitch picks its mobile site by the browser's identity; the mobile site is designed for touch |
+| `--force-device-scale-factor=1.5` | Larger text and targets on the 7-inch screen |
+| `--force-dark-mode` | Pages that follow the system theme render dark |
+| `--load-extension=…` | The deck-tv add-on |
+| `--silent-debugger-extension-api` | Hides the "extension is debugging this browser" bar (see [Touch](#touch)) |
+| `--ozone-platform=x11` | Game Mode runs apps under XWayland |
+| `--password-store=basic` | Game Mode has no keyring; without this Chromium waits for one |
+| `--enable-features=Vaapi…`, `--ignore-gpu-blocklist` | Ask for hardware video decoding, to save battery |
+| `--autoplay-policy=no-user-gesture-required` | Streams start without an extra tap |
+
+### Touch
+
+Two separate problems:
+
+1. **Taps only moved the pointer.** Steam tells gamescope how to treat the
+   touchscreen through the `STEAM_TOUCH_CLICK_MODE` property on display `:0`.
+   For non-Steam games it is 1, where a touch moves the pointer and should
+   click, but Chromium received no clicks. The launcher sets it to 4, which
+   passes touches through. Steam sets its own value when the game window
+   gets focus, so the launcher sets 4 after 4 and again after 10 seconds.
+   Steam ends the launcher on **Exit game** without letting it clean up, so
+   a detached watcher waits for the launcher to end and sets the mode back
+   to 1.
+2. **Dragging selected text instead of scrolling.** Even with touches passed
+   through, Chromium sees the touchscreen as a mouse: it reports no touch
+   points to pages. The add-on's background script attaches Chromium's
+   debugger interface (`chrome.debugger`) to every tab and turns on the
+   phone emulation that DevTools uses (`Emulation.setTouchEmulationEnabled`,
+   and `Emulation.setEmitTouchEventsForMouse` with the `mobile`
+   configuration). Chromium then turns mouse input into touch gestures:
+   drags scroll with momentum, and pages see a touchscreen.
+
+### Steam on-screen keyboard
+
+Steam opens its keyboard by itself only for its own interface and for games
+that ask for it. The add-on's content script watches for taps on text
+fields (inputs, text areas, editable areas) and, on a tap, sends a message to
+its background script, which posts to `http://127.0.0.1:47811/open`.
+`osk-helper.py` listens there and runs `steam -ifrunning steam://open/keyboard`.
+
+- Only a tap opens the keyboard. When Twitch moves focus to a field by
+  itself (for example to chat), nothing happens.
+- The helper ignores repeats within 0.8 seconds, listens only on
+  127.0.0.1, and has no other action.
+- It exits by itself within two seconds of the launcher ending.
+
+### L1 and R1
+
+Kiosk mode has no back button. The content script reads the controller
+through the browser's Gamepad API (Steam presents the Deck's controls as a
+standard gamepad) and calls `history.back()` on L1 and `history.forward()` on
+R1. Chromium finds gamepads through udev, which the Flatpak sandbox hides,
+so setup gives Chromium read access to `/run/udev`.
+
+### Mouse pointer
+
+The content script hides the pointer with a style sheet and shows it again
+only while a real mouse or trackpad moves, for two seconds.
+
+## Setup details
+
+- Both apps are installed per user (`flatpak install --user`) from Flathub.
+  If one is already installed system-wide, setup uses that copy.
+- The add-on is copied into Chromium's own data folder, because the Flatpak
+  sandbox can't read arbitrary paths.
+- Chromium keeps running a cached copy of an add-on's background script
+  even after the files change. When the add-on changes, setup therefore
+  copies the new version and deletes the profile's `Service Worker` folder
+  (only while Twitch is closed). Twitch's own service worker is rebuilt on
+  the next visit.
