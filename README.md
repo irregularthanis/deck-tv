@@ -22,6 +22,7 @@ Optionally, setup can also add YouTube through
 - [Updating](#updating)
 - [Uninstall](#uninstall)
 - [More documentation](#more-documentation)
+- [Contributing](#contributing)
 - [Licence and credits](#licence-and-credits)
 
 ## What you get
@@ -178,6 +179,14 @@ folder.
   don't register, scrolling selects text, and more.
 - [Security and privacy](docs/security-and-privacy.md): what is installed,
   what permissions it has, and where your logins are kept.
+- [Testing](docs/testing.md): the automated checks, and the checklist for
+  trying a change on a Deck.
+
+## Contributing
+
+Issues and pull requests are welcome. Run `tools/check.sh` before sending a
+change (CI runs it too), and for anything that touches how Twitch behaves
+on the Deck, go through the [manual checklist](docs/testing.md#manual-checks-on-a-deck).
 
 ## Licence and credits
 

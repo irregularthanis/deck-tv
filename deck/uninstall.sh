@@ -45,7 +45,7 @@ echo "removed $CHROMIUM_DATA"
 echo "== Chromium setting"
 # Undo setup's /run/udev access; leave other overrides alone.
 overrides="$HOME/.local/share/flatpak/overrides/org.chromium.Chromium"
-if [ -f "$overrides" ] && [ "$(grep -v -e '^\[Context\]$' -e '^filesystems=/run/udev:ro;$' -e '^$' "$overrides" | wc -l)" = 0 ]; then
+if [ -f "$overrides" ] && [ "$(grep -vc -e '^\[Context\]$' -e '^filesystems=/run/udev:ro;$' -e '^$' "$overrides")" = 0 ]; then
     flatpak override --user --reset org.chromium.Chromium
     echo "reset"
 elif [ -f "$overrides" ]; then

@@ -38,6 +38,8 @@ with a small browser add-on, a keyboard helper and a launcher script.
 | `deck/art/` | Deck | Library artwork (generated) |
 | `install.sh` | Other computer | Copies `deck/` to the Deck over ssh and runs setup |
 | `tools/make_art.py` | Other computer | Draws the artwork in `deck/art/` (needs Pillow and Noto Sans) |
+| `tools/check.sh` | Anywhere | Lint and tests; CI runs it (see [Testing](testing.md)) |
+| `tests/` | Anywhere | Python tests for `steam_shortcuts.py` and `osk-helper.py` |
 
 ## Library entries
 

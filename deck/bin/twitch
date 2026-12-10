@@ -17,6 +17,7 @@ USER_AGENT="Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, 
 TOUCH_MODE=4
 RESTORE_TOUCH_MODE=1  # Steam's usual mode (tap = left click), set again on exit
 EXTRA_FLAGS=()  # more Chromium flags, e.g. from twitch.conf
+# shellcheck source=/dev/null  # the user's own settings file
 [ -f "$HOME/.config/deck-tv/twitch.conf" ] && . "$HOME/.config/deck-tv/twitch.conf"
 URL="${1:-$URL}"
 
@@ -30,6 +31,7 @@ trap 'kill "$helper" 2>/dev/null' EXIT
 # Put Steam's touch mode back once this launcher is gone. Steam kills the
 # launcher on Exit game before a trap could run, so a separate watcher does it.
 # (Not "the mode found at start": a session that was cut short can leave 4.)
+# shellcheck disable=SC2016  # $1 and $2 are the inner shell's arguments
 setsid sh -c 'while kill -0 "$1" 2>/dev/null; do sleep 1; done
     DISPLAY=:0 xprop -root -f STEAM_TOUCH_CLICK_MODE 32c -set STEAM_TOUCH_CLICK_MODE "$2"' \
     sh $$ "$RESTORE_TOUCH_MODE" </dev/null >/dev/null 2>&1 &

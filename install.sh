@@ -18,7 +18,7 @@ ssh=(ssh)
 [ -n "${SSHPASS:-}" ] && ssh=(sshpass -e ssh)
 
 if "${ssh[@]}" "$host" 'test -e ~/deck-tv/.git'; then
-    echo "~/deck-tv on the Deck is a git clone; run deck/setup.sh there instead." >&2
+    echo "The Deck's ~/deck-tv is a git clone; run deck/setup.sh there instead." >&2
     exit 1
 fi
 rsync -a --delete -e "${ssh[*]}" "$here/deck/" "$host:deck-tv/"
