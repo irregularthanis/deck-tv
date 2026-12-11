@@ -39,8 +39,13 @@ else
 fi
 
 echo "== Twitch profile and add-on"
-rm -rf "$CHROMIUM_DATA" "$HOME/.config/deck-tv"
+rm -rf "$CHROMIUM_DATA"
+rm -f "$HOME/.config/deck-tv/twitch.conf"
+rmdir "$HOME/.config/deck-tv" 2>/dev/null || true
 echo "removed $CHROMIUM_DATA"
+if [ -d "$HOME/.config/deck-tv/art" ]; then
+    echo "kept your own artwork in ~/.config/deck-tv/art"
+fi
 
 echo "== Chromium setting"
 # Undo setup's /run/udev access; leave other overrides alone.

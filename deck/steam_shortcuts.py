@@ -2,7 +2,8 @@
 """Add or update deck-tv's entries in Steam's non-Steam games.
 
 Edits userdata/<user>/config/shortcuts.vdf (binary VDF) and copies the
-artwork into userdata/<user>/config/grid. Steam rewrites shortcuts.vdf from
+artwork into userdata/<user>/config/grid (your own from ~/.config/deck-tv/art
+where present). Steam rewrites shortcuts.vdf from
 memory, so add and remove refuse to run while Steam is running.
 
     steam_shortcuts.py add [ENTRY...]     add or update entries (default: twitch)
@@ -25,6 +26,9 @@ ENTRIES = [
     {"key": "twitch", "name": "Twitch", "exe": DECK_TV / "bin/twitch"},
 ]
 ART_SUFFIXES = ["p", "", "_hero", "_logo", "_icon"]
+# Your own artwork: a file here with the same name as one in deck/art/
+# (twitchp.png, youtube_hero.png, ...) is used instead of deck-tv's.
+CUSTOM_ART = Path.home() / ".config/deck-tv/art"
 
 # --- binary VDF -------------------------------------------------------------
 
@@ -141,7 +145,8 @@ def add(user, entries):
             "tags": sc.get("tags", {}),
         })
         for suffix in ART_SUFFIXES:
-            src = DECK_TV / "art" / f'{entry["key"]}{suffix}.png'
+            name = f'{entry["key"]}{suffix}.png'
+            src = CUSTOM_ART / name if (CUSTOM_ART / name).is_file() else DECK_TV / "art" / name
             shutil.copyfile(src, grid / f"{appid}{suffix}.png")
         gameid = (appid << 32) | 0x02000000
         signed = gameid - (1 << 64) if gameid >= 1 << 63 else gameid
@@ -202,7 +207,8 @@ def main():
                 sys.exit(1)
     elif cmd in ("add", "remove"):
         if steam_running():
-            sys.exit("Steam is running: it would overwrite shortcuts.vdf. Stop it first.")
+            sys.exit("Steam is running: it would overwrite shortcuts.vdf. Stop it first"
+                     " (with setup.sh: run it again with --restart-steam).")
         for user in users:
             if cmd == "add":
                 add(user, chosen)

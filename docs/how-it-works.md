@@ -56,12 +56,19 @@ bit set; current Steam accepts any ID); an entry that is already there keeps
 its ID, so play time and artwork stay with it. The artwork goes to
 `config/grid/` under that ID: `<id>p.png`
 (portrait, library grid), `<id>.png` (wide, recent games), `<id>_hero.png`
-(banner), `<id>_logo.png` and `<id>_icon.png`.
+(banner), `<id>_logo.png` and `<id>_icon.png`. A file of the same name in
+`~/.config/deck-tv/art/` (for example `twitchp.png`) is used instead of the
+one in `deck/art/`.
 
 Steam holds the list in memory and writes it out when it closes, which would
 undo any change made while it runs. That is why entries are only changed
 while Steam is closed (`with-steam-stopped.sh`). In Game Mode, Steam's
-session starts it again by itself.
+session starts a new Steam within seconds of the old one exiting, so the
+script waits for the old Steam process itself to exit (not for "no Steam at
+all") and writes at once; `steam_shortcuts.py` refuses to write if a Steam
+is already running again, so losing that race fails cleanly instead of
+being overwritten later. In Desktop Mode the script starts Steam again
+itself.
 
 ## YouTube (optional)
 
