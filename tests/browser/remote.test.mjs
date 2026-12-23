@@ -163,6 +163,28 @@ test.describe("player buttons", () => {
     assert.equal(await browser.eval("JSON.stringify(window.__scriptErrors || [])"), "[]");
   });
 
+  test("R3 hides the controls again when it had to show them", async () => {
+    await browser.tap(BUTTON.R3);
+    await sleep(400);
+    assert.equal(await browser.eval("window.chatToggles"), 1);
+    assert.equal(await browser.eval("window.controlsHidden"), 1);
+  });
+
+  test("R3 leaves controls alone that were already on screen", async () => {
+    await browser.eval(`document.querySelector('[aria-label="Show player controls"]').click()`);
+    await browser.tap(BUTTON.R3);
+    await sleep(400);
+    assert.equal(await browser.eval("window.chatToggles"), 1);
+    assert.equal(await browser.eval("window.controlsHidden"), 0);
+  });
+
+  test("R3 hides the controls even when no chat button appears", async () => {
+    await openVod("?chatDelay=-1");
+    await browser.tap(BUTTON.R3);
+    await sleep(900);
+    assert.equal(await browser.eval("window.controlsHidden"), 1);
+  });
+
   test("B leaves the video", async () => {
     await browser.tap(BUTTON.B);
     assert.deepEqual(await browser.eval("window.__history"), ["back"]);

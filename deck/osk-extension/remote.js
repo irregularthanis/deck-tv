@@ -16,6 +16,8 @@ if (window.top === window) {
     // Visually hidden button that shows the player controls, found by its
     // label or its text (Twitch has used both).
     showControls: /^show player controls$/i,
+    // Its partner: the controls stay up until it is pressed.
+    hideControls: /^hide player controls$/i,
   };
 
   const byName = (pattern) => [...document.querySelectorAll("button")].find((b) =>
@@ -114,15 +116,19 @@ if (window.top === window) {
   }
 
   // Twitch shows its chat button only with the player controls on screen,
-  // so show them first when it is not there, and wait for it a moment.
+  // so show them first when it is not there, wait for it a moment, and hide
+  // the controls again after (shown this way, they stay until hidden).
   function toggleChat() {
     const button = document.querySelector(TWITCH.chatToggle);
     if (button) { button.click(); return; }
-    byName(TWITCH.showControls)?.click();
+    const show = byName(TWITCH.showControls);
+    if (!show) return;
+    show.click();
+    const hide = () => byName(TWITCH.hideControls)?.click();
     let tries = 10;
     const retry = () => {
       const late = document.querySelector(TWITCH.chatToggle);
-      if (late) late.click(); else if (--tries > 0) setTimeout(retry, 50);
+      if (late) { late.click(); setTimeout(hide, 50); } else if (--tries > 0) setTimeout(retry, 50); else hide();
     };
     setTimeout(retry, 50);
   }
