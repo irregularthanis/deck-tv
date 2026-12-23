@@ -102,17 +102,39 @@ if (window.top === window) {
     if (v.paused) v.play().catch(() => {}); else v.pause();
   }
 
-  function setVolume(v, change, prefix = "Volume") {
-    if (change && v.muted) v.muted = false;
-    v.volume = Math.min(1, Math.max(0, Math.round((v.volume + change) * 10) / 10));
-    const o = ui();
-    o.volume.textContent = v.muted || v.volume === 0 ? "Muted" : `${prefix} ${Math.round(v.volume * 100)}%`;
+  // Twitch's player mutes by also setting the volume to 0 a moment later,
+  // and puts it back when unmuted. So the remote keeps the volume it had
+  // before muting, restores that itself, and labels what it set rather
+  // than what the player reports right then.
+  const volumeBeforeMute = new WeakMap();
+
+  function showVolume(text) {
+    ui().volume.textContent = text;
     flash("volume");
   }
 
+  function unmute(v) {
+    const volume = v.volume || volumeBeforeMute.get(v) || 0.5;
+    v.muted = false;
+    v.volume = volume;
+    return volume;
+  }
+
+  function setVolume(v, change) {
+    const current = v.muted ? unmute(v) : v.volume;
+    const volume = Math.min(1, Math.max(0, Math.round((current + change) * 10) / 10));
+    v.volume = volume;
+    showVolume(volume === 0 ? "Muted" : `Volume ${Math.round(volume * 100)}%`);
+  }
+
   function toggleMute(v) {
-    v.muted = !v.muted;
-    setVolume(v, 0, "Unmuted, volume");
+    if (v.muted) {
+      showVolume(`Unmuted, volume ${Math.round(unmute(v) * 100)}%`);
+    } else {
+      if (v.volume) volumeBeforeMute.set(v, v.volume);
+      v.muted = true;
+      showVolume("Muted");
+    }
   }
 
   // Twitch shows its chat button only with the player controls on screen,

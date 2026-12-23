@@ -134,6 +134,32 @@ test.describe("player buttons", () => {
     assert.equal(await browser.overlay("volume"), "Volume 60%");
   });
 
+  test("L3 with Twitch's way of muting: says Unmuted, gets the volume back", async () => {
+    await openVod("?twitchMute=1");
+    await browser.eval(`document.querySelector("video").volume = 0.5`);
+    await browser.tap(BUTTON.L3);
+    assert.equal(await browser.overlay("volume"), "Muted");
+    await sleep(300); // the player has now set the volume to 0
+    assert.equal(await video("volume"), 0);
+    await browser.tap(BUTTON.L3);
+    assert.equal(await browser.overlay("volume"), "Unmuted, volume 50%");
+    await sleep(300);
+    assert.equal(await video("muted"), false);
+    assert.equal(await video("volume"), 0.5);
+  });
+
+  test("volume buttons unmute with Twitch's way of muting, from the old volume", async () => {
+    await openVod("?twitchMute=1");
+    await browser.eval(`document.querySelector("video").volume = 0.5`);
+    await browser.tap(BUTTON.L3);
+    await sleep(300);
+    await browser.tap(BUTTON.MENU);
+    assert.equal(await browser.overlay("volume"), "Volume 60%");
+    await sleep(300);
+    assert.equal(await video("muted"), false);
+    assert.equal(await video("volume"), 0.6);
+  });
+
   test("R3 shows the player controls and presses the chat button", async () => {
     await browser.tap(BUTTON.R3);
     await sleep(300);

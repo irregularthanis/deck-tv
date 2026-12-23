@@ -4,7 +4,8 @@
 window.chatToggles = 0;
 window.controlsShown = 0;
 window.controlsHidden = 0;
-// Page options (query string): show=text names the show-controls button by
+// Page options (query string): twitchMute=1 mutes the way Twitch's player
+// does (volume to 0 a moment after muting, back after unmuting); show=text names the show-controls button by
 // its text instead of its label, as Twitch did in December 2026; chatDelay=ms
 // adds the chat button that long after the controls are shown (-1: never).
 function addPlayerControls(player) {
@@ -36,4 +37,16 @@ function addPlayerControls(player) {
     }, delay);
   };
   player.appendChild(show);
+}
+
+if (new URLSearchParams(location.search).get("twitchMute") === "1") {
+  const video = document.querySelector("video");
+  let saved = video.volume;
+  let wasMuted = video.muted;
+  video.addEventListener("volumechange", () => {
+    if (video.muted === wasMuted) return;
+    wasMuted = video.muted;
+    if (video.muted) { saved = video.volume || saved; setTimeout(() => { video.volume = 0; }, 90); }
+    else setTimeout(() => { if (video.volume === 0) video.volume = saved; }, 30);
+  });
 }
