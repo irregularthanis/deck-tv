@@ -13,9 +13,13 @@ if (window.top === window) {
   const TWITCH = {
     // A button that shows or hides chat; Twitch has it in the player controls.
     chatToggle: 'button[aria-label$=" chat" i]',
-    // Visually hidden button that shows the player controls.
-    showControls: 'button[aria-label="Show player controls" i]',
+    // Visually hidden button that shows the player controls, found by its
+    // label or its text (Twitch has used both).
+    showControls: /^show player controls$/i,
   };
+
+  const byName = (pattern) => [...document.querySelectorAll("button")].find((b) =>
+    pattern.test((b.getAttribute("aria-label") || b.textContent || "").trim()));
 
   const BUTTON = {
     A: 0, B: 1, X: 2, Y: 3, L1: 4, R1: 5, VIEW: 8, MENU: 9, L3: 10, R3: 11,
@@ -110,12 +114,17 @@ if (window.top === window) {
   }
 
   // Twitch shows its chat button only with the player controls on screen,
-  // so show them first when it is not there.
+  // so show them first when it is not there, and wait for it a moment.
   function toggleChat() {
     const button = document.querySelector(TWITCH.chatToggle);
     if (button) { button.click(); return; }
-    document.querySelector(TWITCH.showControls)?.click();
-    setTimeout(() => document.querySelector(TWITCH.chatToggle)?.click(), 100);
+    byName(TWITCH.showControls)?.click();
+    let tries = 10;
+    const retry = () => {
+      const late = document.querySelector(TWITCH.chatToggle);
+      if (late) late.click(); else if (--tries > 0) setTimeout(retry, 50);
+    };
+    setTimeout(retry, 50);
   }
 
   // Seeking previews the target on the bar; the video jumps once, after the

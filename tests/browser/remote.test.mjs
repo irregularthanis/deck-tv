@@ -12,8 +12,8 @@ after(async () => { await browser?.close(); });
 const video = (prop) => browser.eval(`document.querySelector("video").${prop}`);
 
 // A past broadcast, paused at 100 s so seek results are exact.
-async function openVod() {
-  await browser.open("vod.html");
+async function openVod(query = "") {
+  await browser.open(`vod.html${query}`);
   await browser.eval(`new Promise((resolve) => {
     const v = document.querySelector("video");
     const ready = () => { v.pause(); v.currentTime = 100; v.addEventListener("seeked", () => { window.seeks = 0; resolve(); }, { once: true }); };
@@ -24,7 +24,7 @@ async function openVod() {
 const SETTLE = 900; // longer than the remote's wait before it jumps
 
 test.describe("seeking a past broadcast", () => {
-  beforeEach(openVod);
+  beforeEach(() => openVod());
 
   test("right jumps 10 s forward, once the button is let go", async () => {
     await browser.tap(BUTTON.RIGHT);
@@ -81,7 +81,7 @@ test.describe("seeking a past broadcast", () => {
 });
 
 test.describe("player buttons", () => {
-  beforeEach(openVod);
+  beforeEach(() => openVod());
 
   test("A plays and pauses", async () => {
     await browser.tap(BUTTON.A);
@@ -137,6 +137,30 @@ test.describe("player buttons", () => {
     await sleep(300);
     assert.equal(await browser.eval("window.controlsShown"), 1);
     assert.equal(await browser.eval("window.chatToggles"), 1);
+  });
+
+  test("R3 finds the show-controls button by its text", async () => {
+    await openVod("?show=text");
+    await browser.tap(BUTTON.R3);
+    await sleep(300);
+    assert.equal(await browser.eval("window.controlsShown"), 1);
+    assert.equal(await browser.eval("window.chatToggles"), 1);
+  });
+
+  test("R3 waits for a chat button that appears late", async () => {
+    await openVod("?chatDelay=250");
+    await browser.tap(BUTTON.R3);
+    await sleep(700);
+    assert.equal(await browser.eval("window.chatToggles"), 1);
+  });
+
+  test("R3 gives up quietly when no chat button appears", async () => {
+    await openVod("?chatDelay=-1");
+    await browser.tap(BUTTON.R3);
+    await sleep(800);
+    assert.equal(await browser.eval("window.controlsShown"), 1);
+    assert.equal(await browser.eval("window.chatToggles"), 0);
+    assert.equal(await browser.eval("JSON.stringify(window.__scriptErrors || [])"), "[]");
   });
 
   test("B leaves the video", async () => {

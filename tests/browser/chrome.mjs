@@ -100,7 +100,9 @@ export async function launch() {
   const browser = {
     async open(name) {
       const loaded = new Promise((resolve) => listeners.push((m) => m.method === "Page.loadEventFired" && resolve()));
-      await send("Page.navigate", { url: pathToFileURL(join(here, "pages", name)).href });
+      const [file, query] = name.split("?");
+      const url = pathToFileURL(join(here, "pages", file)).href + (query ? `?${query}` : "");
+      await send("Page.navigate", { url });
       await loaded;
       await sleep(300);
     },
