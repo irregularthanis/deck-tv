@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<title>Live stream</title>
+<style>body{margin:0} #player{position:relative;width:70vw;height:100vh} video{width:100%;height:100%}</style>
+<div id="player"><video autoplay muted></video></div>
+<script src="player.js"></script>
+<script>
+// A canvas stream stands in for a live stream: no end, so no seeking.
+const canvas = document.createElement("canvas");
+const ctx = canvas.getContext("2d");
+setInterval(() => { ctx.fillStyle = `hsl(${Date.now() / 10 % 360} 50% 50%)`; ctx.fillRect(0, 0, 300, 150); }, 50);
+const video = document.querySelector("video");
+video.srcObject = canvas.captureStream(20);
+window.seeks = 0;
+video.addEventListener("seeking", () => window.seeks++);
+addPlayerControls(document.getElementById("player"));
+</script>
