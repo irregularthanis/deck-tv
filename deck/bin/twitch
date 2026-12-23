@@ -53,5 +53,4 @@ flatpak run org.chromium.Chromium \
     --autoplay-policy=no-user-gesture-required \
     --disable-features=Translate,TranslateUI,MediaRouter \
     --enable-features=VaapiVideoDecoder,VaapiVideoDecodeLinuxGL,AcceleratedVideoDecodeLinuxGL,OverscrollHistoryNavigation \
-    --ignore-gpu-blocklist \
     "${EXTRA_FLAGS[@]}"
