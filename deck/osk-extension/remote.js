@@ -102,17 +102,17 @@ if (window.top === window) {
     if (v.paused) v.play().catch(() => {}); else v.pause();
   }
 
-  function setVolume(v, change) {
+  function setVolume(v, change, prefix = "Volume") {
     if (change && v.muted) v.muted = false;
     v.volume = Math.min(1, Math.max(0, Math.round((v.volume + change) * 10) / 10));
     const o = ui();
-    o.volume.textContent = v.muted || v.volume === 0 ? "Muted" : `Volume ${Math.round(v.volume * 100)}%`;
+    o.volume.textContent = v.muted || v.volume === 0 ? "Muted" : `${prefix} ${Math.round(v.volume * 100)}%`;
     flash("volume");
   }
 
   function toggleMute(v) {
     v.muted = !v.muted;
-    setVolume(v, 0);
+    setVolume(v, 0, "Unmuted, volume");
   }
 
   // Twitch shows its chat button only with the player controls on screen,

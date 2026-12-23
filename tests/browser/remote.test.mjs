@@ -124,6 +124,16 @@ test.describe("player buttons", () => {
     assert.equal(await video("muted"), false);
   });
 
+  test("L3 says when it unmutes", async () => {
+    await browser.eval(`document.querySelector("video").volume = 0.5`);
+    await browser.tap(BUTTON.L3);
+    assert.equal(await browser.overlay("volume"), "Muted");
+    await browser.tap(BUTTON.L3);
+    assert.equal(await browser.overlay("volume"), "Unmuted, volume 50%");
+    await browser.tap(BUTTON.MENU);
+    assert.equal(await browser.overlay("volume"), "Volume 60%");
+  });
+
   test("R3 shows the player controls and presses the chat button", async () => {
     await browser.tap(BUTTON.R3);
     await sleep(300);
