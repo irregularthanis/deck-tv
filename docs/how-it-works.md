@@ -120,8 +120,11 @@ Two separate problems:
    passes touches through. Steam sets its own value when the game window
    gets focus, so the launcher sets 4 after 4 and again after 10 seconds.
    Steam ends the launcher on **Exit game** without letting it clean up, so
-   a detached watcher waits for the launcher to end and sets the mode back
-   to 1.
+   a watcher waits for the launcher to end and sets the mode back to 1.
+   Steam also ends every process the game started, so the watcher is
+   started through `systemd-run --user`, as a unit of the user's own
+   systemd outside the game (`deck-tv-touch-mode-<pid>`). Where that is
+   not available it falls back to a detached process.
 2. **Dragging selected text instead of scrolling.** Even with touches passed
    through, Chromium sees the touchscreen as a mouse: it reports no touch
    points to pages. The add-on's background script attaches Chromium's
