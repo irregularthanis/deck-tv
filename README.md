@@ -17,6 +17,7 @@ Optionally, setup can also add YouTube through
   - [On the Deck](#on-the-deck)
   - [From another computer](#from-another-computer)
 - [Using it](#using-it)
+  - [Controller](#controller)
 - [YouTube (optional)](#youtube-optional)
 - [Settings](#settings)
   - [Your own artwork](#your-own-artwork)
@@ -36,7 +37,9 @@ own, with:
   selection when you drag;
 - the Steam on-screen keyboard opening when you tap a text field (search,
   chat, login);
-- **L1/R1** for back and forward, since full-screen mode has no toolbar;
+- a controller remote: play, pause, volume and seeking on the buttons,
+  like a TV app, and **L1/R1** for back and forward, since full-screen mode
+  has no toolbar;
 - dark mode, and no mouse pointer on screen.
 
 ## Requirements
@@ -108,6 +111,22 @@ Game Mode can stay open while it runs.
 - **L1** goes back a page, **R1** forward. The first press after starting may
   only wake the controller up; press again.
 - Quit with **Steam button → Exit game**.
+
+### Controller
+
+While a video plays:
+
+| Button | Does |
+| --- | --- |
+| **A** | Play / pause |
+| **B** | Leave the video (back) |
+| **D-pad left / right** | Past broadcasts and clips: seek 10 s back / forward. Hold to go faster (30 s, then 60 s steps). A bar shows where you'll land; the video jumps when you let go. Live streams can't be rewound, so these show a **Live** tag instead |
+| **View / Menu** (⧉ / ☰) | Player volume down / up |
+| **L3** (click the left stick) | Mute / unmute |
+| **R3** (click the right stick) | Hide / show chat |
+| **L1 / R1** | Back / forward (on every page) |
+
+Touch, the trackpads and the Deck's own volume buttons work as before.
 
 ## YouTube (optional)
 

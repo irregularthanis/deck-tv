@@ -8,6 +8,7 @@ in Game Mode.
 - [Dragging selects text instead of scrolling](#dragging-selects-text-instead-of-scrolling)
 - [The keyboard doesn't open](#the-keyboard-doesnt-open)
 - [L1 and R1 do nothing](#l1-and-r1-do-nothing)
+- [Player buttons do nothing](#player-buttons-do-nothing)
 - [Touch behaves oddly in other games after Twitch](#touch-behaves-oddly-in-other-games-after-twitch)
 - [Twitch shows the desktop site](#twitch-shows-the-desktop-site)
 - [After an update](#after-an-update)
@@ -78,6 +79,17 @@ loaded or is out of date: see
   ```sh
   flatpak override --user --show org.chromium.Chromium    # should list /run/udev:ro
   ```
+
+## Player buttons do nothing
+
+- Check that L1 and R1 work first (see above): the same controller access
+  is needed.
+- The player buttons only act while a video fills most of the page, not on
+  lists or channel pages without a stream playing.
+- D-pad left and right only seek in past broadcasts and clips; live
+  streams show a **Live** tag instead.
+- If R3 stopped hiding chat after a Twitch update, Twitch has renamed its
+  chat button: please open an issue.
 
 ## Touch behaves oddly in other games after Twitch
 
