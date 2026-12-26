@@ -27,7 +27,8 @@ touch_mode() {
 
 python3 "$DECK_TV/bin/osk-helper.py" --port "$PORT" --parent $$ &
 helper=$!
-trap 'kill "$helper" 2>/dev/null' EXIT
+toucher=
+trap 'kill "$helper" $toucher 2>/dev/null' EXIT
 # Put Steam's touch mode back once this launcher is gone. Steam kills the
 # launcher on Exit game before a trap could run, so a separate watcher does it.
 # Steam also ends every process the game started, so the watcher runs under
@@ -40,7 +41,10 @@ systemd-run --user --quiet --collect --unit="deck-tv-touch-mode-$$" \
         sh -c "$restore" sh $$ "$RESTORE_TOUCH_MODE" >/dev/null 2>&1 \
     || setsid sh -c "$restore" sh $$ "$RESTORE_TOUCH_MODE" </dev/null >/dev/null 2>&1 &
 # Steam sets its own mode as the game window gets focus, so set ours after that.
+# Stopped on exit: if Chromium quits within these 10 s, a late set would undo
+# the watcher's restore.
 (sleep 4; touch_mode "$TOUCH_MODE"; sleep 6; touch_mode "$TOUCH_MODE") &
+toucher=$!
 
 flatpak run org.chromium.Chromium \
     --user-data-dir="$CHROMIUM_DATA/profile" \
