@@ -53,9 +53,10 @@ class OskHelper(unittest.TestCase):
         self.helper = self.start_helper()
         self.assertTrue(wait_for(self.listening), "helper did not start listening")
 
-    def start_helper(self):
+    def start_helper(self, parent=None):
+        parent = parent or self.parent
         proc = subprocess.Popen(
-            [sys.executable, str(HELPER), "--port", str(self.port), "--parent", str(self.parent.pid)],
+            [sys.executable, str(HELPER), "--port", str(self.port), "--parent", str(parent.pid)],
             env=self.env)
         self.addCleanup(stop, proc)
         return proc
@@ -114,6 +115,19 @@ class OskHelper(unittest.TestCase):
         second = self.start_helper()
         self.assertEqual(second.wait(timeout=5), 0)
         self.assertEqual(self.request(), 204)  # the first one still serves
+
+    def test_takes_over_from_a_helper_on_its_way_out(self):
+        # Twitch started again right after it ended: the old helper still
+        # holds the port until it notices its launcher is gone.
+        new_launcher = subprocess.Popen(["sleep", "60"])
+        self.addCleanup(stop, new_launcher)
+        self.parent.kill()
+        self.parent.wait()
+        second = self.start_helper(parent=new_launcher)
+        self.assertEqual(self.helper.wait(timeout=5), 0)
+        self.assertTrue(wait_for(self.listening), "the new helper never took over")
+        self.assertIsNone(second.poll())
+        self.assertEqual(self.request(), 204)
 
 
 if __name__ == "__main__":

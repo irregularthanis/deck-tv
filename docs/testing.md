@@ -45,7 +45,8 @@ Browser tests:
   search (across a page load), and over a video: A and the D-pad working
   the highlight, B hiding it, volume still working, hiding after five
   seconds; up/down bringing up the player controls and putting them away;
-  X opening stream info, and X, B or five idle seconds closing it.
+  X opening stream info, and X, B or five idle seconds closing it; the
+  scripts loading without errors on those pages.
 
 Python tests:
 
@@ -53,20 +54,24 @@ Python tests:
   against a sample assembled byte by byte from the format; adding entries
   twice, keeping an existing entry's ID and play time, removing entries and
   getting the original file back, leaving other games alone, refusing to
-  write while Steam runs, and using your own artwork where present.
+  write while Steam runs, and using your own artwork where present; an
+  entry from another deck-tv folder left alone; no Steam user yet, the
+  usage text, and `remove` refusing entry names.
 - `test_osk_helper.py`: the keyboard helper with a fake `steam` command:
   what it runs, the 0.8-second debounce, rejected paths and methods,
-  listening on 127.0.0.1 only, exiting with its launcher.
+  listening on 127.0.0.1 only, exiting with its launcher, and taking over
+  from the helper of a launch that just ended.
 - `test_install.py`: the install path, run for real in a throwaway home
   folder with fake `flatpak`, `steam`, `pgrep`, `systemd-run`, `xprop`, `ssh`,
   `sshpass` and `rsync` commands: `install.sh` copying `deck/` over ssh (with
-  a password through `sshpass`, with or without a host given) and refusing
-  a git clone; `setup.sh` on a
-  fresh Deck, with `--youtube`, run twice, updating the add-on and its cache,
+  a password through `sshpass`, with or without a host given), refusing
+  a git clone, and stopping at an unknown option before connecting;
+  `setup.sh` on a fresh Deck, with `--youtube`, run twice, updating the add-on and its cache,
   waiting while Twitch runs, and with Steam running (with and without
   `--restart-steam`); `uninstall.sh` removing what setup added, keeping your
   own artwork and Chromium overrides; and the Twitch launcher's Chromium
-  flags, settings file, keyboard helper, and setting the touch mode back
+  flags, settings file, keyboard helper (on the port the add-on uses,
+  whatever the settings file says), and setting the touch mode back
   after exit, with and without systemd. Real Steam and Game Mode still need
   the Deck.
 
@@ -84,10 +89,11 @@ The remote depends on Twitch's mobile site: the names of its buttons and
 links, which Twitch can change at any time. `tests/live/twitch.test.mjs`
 opens the real m.twitch.tv in headless Chrome, set up like the Deck
 (deck-tv's Android user agent from `deck/bin/twitch`, 854×534, touch), and
-checks that every entry of the `TWITCH` table in `remote.js` still finds
+checks that the entries of the `TWITCH` table in `remote.js` still find
 something:
 
-- the home page's link to Browse, and the search box on Browse;
+- the home page's link to Browse, and the search box on Browse, also when
+  loading Browse's address directly;
 - on a live channel (the first one linked on Browse → All): a live
   video, chat, "Show player controls" bringing up the controls with the
   chat button, "Hide player controls" putting them away, and stream info
@@ -97,10 +103,15 @@ something:
 
 It reads the table from `remote.js`, so it checks what the remote really
 uses. It visits pages signed out, like any visitor, and sends nothing.
+Signed out, Twitch shows chat's lines but not its input box or the Cheer
+and Emote buttons, so those entries (part of `skip`, and `skipNames`) are
+only checked on a Deck: the highlight must never land on chat (see
+[Twitch](#twitch) below).
 
 The GitHub Actions workflow **Twitch live check** runs it every day, can
 be started by hand (Actions → Twitch live check → Run workflow), and runs
-on pull requests that change `remote.js`, the launcher or the check. It is
+on pull requests that change `remote.js`, the launcher, the browser test
+driver (`tests/browser/chrome.mjs`) or the check. It is
 not a required check: its result also depends on Twitch and on who is
 live, so it never blocks a merge. When it fails, the message names the entry that
 no longer matches: update it in `remote.js`, and the stand-in pages in
@@ -332,10 +343,13 @@ With `deck/setup.sh --restart-steam --youtube`:
 
 ### Updating the add-on
 
-- [ ] Change something visible in `deck/osk-extension/` (for example the
-      pointer timeout), close Twitch, run `deck/setup.sh`: it prints
-      "installed", and the next start shows the change. (Chromium caches the
-      add-on's background script; this checks that setup clears the cache.)
+- [ ] Change the add-on's background script visibly: in
+      `deck/osk-extension/background.js`, comment out the two lines in
+      `EMULATION`. Close Twitch, run `deck/setup.sh`: it prints "installed",
+      and on the next start a drag selects text instead of scrolling.
+      Undo the change and run setup again: scrolling is back. (Chromium
+      caches the add-on's background script; this checks that setup clears
+      the cache.)
 
 ### Uninstall
 

@@ -127,7 +127,7 @@ highlight, as on a TV.
 | **A** | Press the highlighted item (on a text field: the Steam keyboard opens) |
 | **B** | Back |
 | **Y** | Search: opens Browse with the search box and the Steam keyboard |
-| **X** | On a channel: stream info (viewers, time live), with the channel's home page highlighted: **A** opens the profile and its videos. **X** again or **B** closes it, and so do five seconds without a press |
+| **X** | On a channel: stream info (viewers, time live), with the channel's home page highlighted: **A** opens the profile and its videos. **X** again or **B** closes it, and so do five seconds without a press while the video is on screen |
 | **L1 / R1** | Back / forward |
 
 A touch on the screen hides the highlight; the next D-pad press brings it
@@ -180,6 +180,7 @@ SCALE=1.75                                    # page zoom (default 1.5)
 URL=https://m.twitch.tv/directory/following   # start page (default https://m.twitch.tv/)
 EXTRA_FLAGS=(--mute-audio)                    # more Chromium switches
 TOUCH_MODE=4                                  # touchscreen mode while Twitch runs (default 4, pass-through)
+RESTORE_TOUCH_MODE=1                          # mode set again when Twitch ends (default 1, Steam's usual)
 USER_AGENT="Mozilla/5.0 (Linux; Android …"    # identity Twitch sees (default: a phone's Chrome)
 ```
 

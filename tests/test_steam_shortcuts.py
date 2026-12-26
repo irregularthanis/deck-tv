@@ -152,6 +152,14 @@ class AddEntries(unittest.TestCase):
         self.assertEqual(twitch["LastPlayTime"], 1765432100)
         self.assertIn(f"{-123456789 & 0xFFFFFFFF}p.png", user.grid())
 
+    def test_entry_from_another_copy_is_left_alone(self):
+        # a Twitch entry from another deck-tv folder, whose path starts with ours
+        other = f'"{ss.DECK_TV}-old/bin/twitch"'
+        data = m("shortcuts", existing_entry(0, -7, "Twitch", other)) + b"\x08"
+        user = SteamUser(self, data)
+        quiet(ss.add, user.user, TWITCH)
+        self.assertEqual([e["Exe"] for e in user.entries()], [other, f'"{ss.DECK_TV}/bin/twitch"'])
+
     def test_twitch_only_run_keeps_youtube(self):
         user = SteamUser(self)
         quiet(ss.add, user.user, BOTH)
@@ -267,6 +275,32 @@ class CommandLine(unittest.TestCase):
         user = SteamUser(self)
         self.assertNotEqual(self.run_main(user, "add", "netflix"), 0)
         self.assertEqual(user.vdf.read_bytes(), FIXTURE)
+
+    def exit_message(self, steam_dir, *args):
+        with mock.patch.object(ss, "STEAM", steam_dir), \
+             mock.patch.object(ss, "steam_running", return_value=False), \
+             mock.patch.object(sys, "argv", ["steam_shortcuts.py", *args]):
+            with self.assertRaises(SystemExit) as caught:
+                ss.main()
+        return str(caught.exception.code)
+
+    def test_no_steam_user_yet_is_reported(self):
+        steam = Path(tempfile.mkdtemp(prefix="deck-tv-test-"))
+        self.addCleanup(shutil.rmtree, steam)
+        for cmd in ("check", "add", "remove", "list"):
+            self.assertIn("no Steam user found", self.exit_message(steam, cmd), cmd)
+
+    def test_usage_without_a_steam_user(self):
+        steam = Path(tempfile.mkdtemp(prefix="deck-tv-test-"))
+        self.addCleanup(shutil.rmtree, steam)
+        self.assertIn("steam_shortcuts.py add [ENTRY...]", self.exit_message(steam, "--help"))
+
+    def test_remove_takes_no_entries(self):
+        user = SteamUser(self)
+        quiet(ss.add, user.user, BOTH)
+        before = user.vdf.read_bytes()
+        self.assertIn("remove takes no ENTRY", self.exit_message(user.dir, "remove", "youtube"))
+        self.assertEqual(user.vdf.read_bytes(), before)
 
     def test_user_zero_is_ignored(self):
         user = SteamUser(self)

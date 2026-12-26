@@ -316,6 +316,13 @@ test.describe("stream info", () => {
     assert.equal(await browser.highlighted(), null);
   });
 
+  test("the add-on's scripts load on the home, Browse and channel pages", async () => {
+    for (const page of ["home.html", "browse.html", "channel.html"]) {
+      await browser.open(page);
+      assert.equal(await browser.eval("JSON.stringify(window.__scriptErrors || [])"), "[]", page);
+    }
+  });
+
   test("X does nothing where there is no stream info", async () => {
     await browser.open("vod.html");
     await browser.tap(BUTTON.X);

@@ -127,7 +127,8 @@ Two separate problems:
    gets focus, so the launcher sets 4 after 4 and again after 10 seconds
    (not once it has ended, if Twitch closes before).
    Steam ends the launcher on **Exit game** without letting it clean up, so
-   a watcher waits for the launcher to end and sets the mode back to 1.
+   a watcher waits for the launcher to end and sets the mode back to 1
+   (`RESTORE_TOUCH_MODE` in `twitch.conf`).
    Steam also ends every process the game started, so the watcher is
    started through `systemd-run --user`, as a unit of the user's own
    systemd outside the game (`deck-tv-touch-mode-<pid>`). Where that is
@@ -153,7 +154,18 @@ its background script, which posts to `http://127.0.0.1:47811/open`.
   itself (for example to chat), nothing happens.
 - The helper ignores repeats within 0.8 seconds, listens only on
   127.0.0.1, and has no other action.
-- It exits by itself within two seconds of the launcher ending.
+- It exits by itself within two seconds of the launcher ending. When
+  Twitch starts again before that, the new helper waits up to three
+  seconds for the old one to free the port, then takes over.
+- The port, 47811, is fixed, and not a setting in `twitch.conf`: the
+  helper and the add-on must use the same one, and the add-on's
+  `background.js` has it written in (an add-on can't read the launcher's
+  settings). Earlier versions let `twitch.conf` move the helper with
+  `PORT`, which would have left the add-on posting to a port nobody
+  listened on, and the keyboard never opening; the launcher now sets the
+  port after reading `twitch.conf`. Only the tests move it, with the
+  `DECK_TV_TEST_PORT` environment variable, so a test helper never meets a
+  real one.
 
 ### Controller remote
 

@@ -100,6 +100,8 @@ def steam_running():
 
 
 def user_dirs():
+    if not (STEAM / "userdata").is_dir():  # Steam not set up, nobody signed in yet
+        return []
     return [d for d in (STEAM / "userdata").iterdir()
             if d.is_dir() and d.name.isdigit() and d.name != "0"]
 
@@ -117,7 +119,7 @@ def add(user, entries):
         exe = f'"{entry["exe"]}"'
         found = next((k for k, v in shortcuts.items()
                       if isinstance(v, dict) and v.get("AppName") == entry["name"]
-                      and str(DECK_TV) in v.get("Exe", "")), None)
+                      and v.get("Exe") == exe), None)
         if found is None:
             found = str(max((int(k) for k in shortcuts if k.isdigit()), default=-1) + 1)
             shortcuts[found] = {}
@@ -186,6 +188,10 @@ def remove(user):
 
 def main():
     cmd = sys.argv[1] if len(sys.argv) > 1 else "list"
+    if cmd not in ("add", "check", "remove", "list"):
+        sys.exit(__doc__)
+    if cmd == "remove" and sys.argv[2:]:
+        sys.exit("remove takes no ENTRY: it removes all of deck-tv's entries")
     keys = sys.argv[2:] or ["twitch"]
     unknown = set(keys) - {e["key"] for e in ENTRIES}
     if unknown:
@@ -205,7 +211,7 @@ def main():
                      if isinstance(v, dict)}
             if any((e["name"], f'"{e["exe"]}"') not in names for e in chosen):
                 sys.exit(1)
-    elif cmd in ("add", "remove"):
+    else:  # add or remove
         if steam_running():
             sys.exit("Steam is running: it would overwrite shortcuts.vdf. Stop it first"
                      " (with setup.sh: run it again with --restart-steam).")
@@ -214,8 +220,6 @@ def main():
                 add(user, chosen)
             else:
                 remove(user)
-    else:
-        sys.exit(__doc__)
 
 if __name__ == "__main__":
     main()
