@@ -43,7 +43,7 @@ JavaScript syntax (the latter needs Node), runs the browser tests in
   search (across a page load), and over a video: A and the D-pad working
   the highlight, B hiding it, volume still working, hiding after five
   seconds; up/down bringing up the player controls and putting them away;
-  X opening and closing stream info.
+  X opening stream info, and X, B or five idle seconds closing it.
 
 - `test_steam_shortcuts.py`: reading and writing Steam's `shortcuts.vdf`
   against a sample assembled byte by byte from the format; adding entries

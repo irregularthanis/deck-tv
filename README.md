@@ -45,7 +45,8 @@ own, with:
 ## Requirements
 
 - A Steam Deck running SteamOS 3.x. deck-tv was built and tested on
-  SteamOS 3.9.5; other SteamOS handhelds may work, but haven't been tried.
+  SteamOS 3.9.5 to 3.9.10; other SteamOS handhelds may work, but haven't
+  been tried.
 - An internet connection for the first setup: it installs Chromium from
   Flathub (several hundred MB, less if its runtime is already installed).
 - A few minutes in Desktop Mode, or ssh access from another computer.
@@ -125,7 +126,7 @@ highlight, as on a TV.
 | **A** | Press the highlighted item (on a text field: the Steam keyboard opens) |
 | **B** | Back |
 | **Y** | Search: opens Browse with the search box and the Steam keyboard |
-| **X** | On a channel: stream info (viewers, time live), with the channel's home page highlighted: **A** opens the profile and its videos. **X** again closes it |
+| **X** | On a channel: stream info (viewers, time live), with the channel's home page highlighted: **A** opens the profile and its videos. **X** again or **B** closes it, and so do five seconds without a press |
 | **L1 / R1** | Back / forward |
 
 A touch on the screen hides the highlight; the next D-pad press brings it
@@ -177,7 +178,12 @@ All lines are optional:
 SCALE=1.75                                    # page zoom (default 1.5)
 URL=https://m.twitch.tv/directory/following   # start page (default https://m.twitch.tv/)
 EXTRA_FLAGS=(--mute-audio)                    # more Chromium switches
+TOUCH_MODE=4                                  # touchscreen mode while Twitch runs (default 4, pass-through)
+USER_AGENT="Mozilla/5.0 (Linux; Android …"    # identity Twitch sees (default: a phone's Chrome)
 ```
+
+See [Troubleshooting](docs/troubleshooting.md) for when to change
+`TOUCH_MODE` or `USER_AGENT`.
 
 ### Your own artwork
 

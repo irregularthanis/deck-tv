@@ -33,7 +33,7 @@ for app in "${apps[@]}"; do
     fi
 done
 # Chromium finds gamepads through udev, which its sandbox hides; without
-# this the add-on never sees the controller (L1/R1 navigation).
+# this the add-on never sees the controller (the whole controller remote).
 flatpak override --user --filesystem=/run/udev:ro org.chromium.Chromium
 
 echo "== Twitch add-on"
