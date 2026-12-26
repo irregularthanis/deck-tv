@@ -2,6 +2,13 @@
 
 - [Automated checks](#automated-checks)
 - [Live Twitch check](#live-twitch-check)
+- [How the tests work](#how-the-tests-work)
+  - [Browser tests](#browser-tests)
+  - [Live check](#live-check)
+  - [Install and launcher tests](#install-and-launcher-tests)
+  - [Other Python tests](#other-python-tests)
+  - [On GitHub Actions](#on-github-actions)
+  - [No accounts or credentials](#no-accounts-or-credentials)
 - [Manual checks on a Deck](#manual-checks-on-a-deck)
   - [Install](#install)
   - [Twitch](#twitch)
@@ -36,7 +43,7 @@ JavaScript syntax (the latter needs Node), runs the browser tests in
   search (across a page load), and over a video: A and the D-pad working
   the highlight, B hiding it, volume still working, hiding after five
   seconds; up/down bringing up the player controls and putting them away;
-  X opening and closing stream info.
+  X opening stream info, and X, B or five idle seconds closing it.
 
 - `test_steam_shortcuts.py`: reading and writing Steam's `shortcuts.vdf`
   against a sample assembled byte by byte from the format; adding entries
@@ -95,6 +102,150 @@ no longer matches: update it in `remote.js`, and the stand-in pages in
 `tests/browser/pages/` if Twitch's page works differently now. GitHub
 pauses scheduled workflows in a repository with no activity for 60 days;
 re-enable it on the Actions page.
+
+## How the tests work
+
+The sections above say what each test checks; this one says how. Nothing
+is installed for them: the browser tests and the live check use only
+Node's own `node:test`, `fetch` and `WebSocket`, the Python tests only the
+standard library.
+
+### Browser tests
+
+`tests/browser/chrome.mjs` is a small driver for headless Chrome. For each
+test file it starts one Chrome with a new, empty profile in a temporary
+folder (deleted afterwards), and talks to it over the Chrome DevTools
+Protocol. `tools/check.sh` runs the files one after another, so only one
+Chrome runs at a time. If Chrome hasn't started within 30 s, the driver
+stops it and the test fails, so a stuck Chrome can't keep a run from ending.
+
+Before a test page's own scripts run, the driver adds:
+
+- **A stand-in controller.** `navigator.getGamepads()` returns a standard
+  gamepad, `window.__pad`, with the Deck's button numbers (`BUTTON` in
+  `chrome.mjs`). `tap(button)` sets a button pressed for 120 ms;
+  `hold(button, ms)` for longer. The remote reads it the way it reads the
+  real controller on the Deck: by polling.
+- **Spies.** `history.back()` and `history.forward()` are recorded in
+  `window.__history` instead of navigating, and messages the add-on sends
+  to its background script (asking for the Steam keyboard) in
+  `window.__messages`.
+- **The add-on.** `content.js` and `remote.js` from `deck/osk-extension/`,
+  as they are in the repo, each waiting for the page's `<html>` like a
+  Chromium content script. An error while loading either one is kept in
+  `window.__scriptErrors`, and a test checks that there is none.
+
+The pages they run against, in `tests/browser/pages/`, are written for the
+tests and hold no Twitch code or content. `player.js` gives them a player
+that behaves like Twitch's mobile one where the remote depends on it: a
+hidden "Show player controls" button, controls that stay until "Hide player
+controls" is pressed, and a chat button that only exists while the controls
+are shown. Options in the page's address cover the ways Twitch's player has
+been seen to differ: `show=text` names the show button by its text,
+`chatDelay=ms` adds the chat button late (`-1`: never), `twitchMute=1` sets
+the volume to 0 a moment after muting and back after unmuting.
+
+- `vod.html`: a past broadcast; the "video" is a five-minute silent WAV
+  made in the page, so it has an end and can be seeked.
+- `live.html`: a live stream, from a canvas, so it has no end.
+- `list.html`, `home.html`, `browse.html`: lists of cards, tabs and a bottom
+  bar, a search page.
+- `channel.html`: a channel page with its video, side buttons, chat with an
+  input box, and a stream info panel.
+
+A test presses buttons and then looks at the page: the video's
+`currentTime`, `paused` and `volume`; `window.clicked`, which records every
+click on an element with a `data-test` name; the remote's overlay text
+(`overlay("seek")`, from its shadow DOM); and which element the highlight
+ring is around (`highlighted()`, matched by position to a `data-test`
+element). Waits are a little longer than the remote's own: a seek test
+waits 900 ms because the remote jumps 600 ms after the last press.
+
+### Live check
+
+`tests/live/twitch.test.mjs` uses the same driver, but without the add-on
+and against the real m.twitch.tv. Chrome is set up like the Deck: the user
+agent is read from `deck/bin/twitch`, the window is 854×534 at scale 1.5,
+and touch is on. The `TWITCH` table is read from `remote.js` and put into
+each page, so the check uses the remote's own selectors and names, never
+copies that could drift.
+
+It accepts the cookie banner when there is one, then waits up to 8 s for
+each entry. It finds a live channel from the links on Browse → All, and one
+of that channel's past broadcasts from its videos page, so it needs nobody
+in particular to be live. The last test prints the channel and broadcast
+it used. On GitHub Actions a failed run is tried once more a minute later,
+so a passing problem on Twitch's side doesn't fail the check.
+
+### Install and launcher tests
+
+`tests/test_install.py` runs the real `install.sh`, `deck/setup.sh`,
+`deck/uninstall.sh`, `deck/with-steam-stopped.sh` and `deck/bin/twitch`
+with bash, as on the Deck, but in a temporary folder that stands in for the
+Deck's home:
+
+- `deck/` copied to `~/deck-tv`, as `install.sh` puts it;
+- a Steam user, `~/.local/share/Steam/userdata/12345`, whose
+  `shortcuts.vdf` already holds two other games (the sample from
+  `test_steam_shortcuts.py`).
+
+Commands that would touch the system or the network are replaced by small
+fakes, put first on `PATH`:
+
+| Fake | Does |
+| --- | --- |
+| `flatpak` | keeps a list of "installed" apps; writes and resets the override file the way Flatpak does; `run` stands in for Chromium and stays up until the launcher has set the touch mode |
+| `pgrep` | says Steam runs while a test's stand-in Steam process is alive, and Twitch runs while the test says so |
+| `steam` | `-shutdown` ends the stand-in Steam process |
+| `systemd-run` | runs the touch-mode watcher in the background, or fails, to test the `setsid` fallback |
+| `xprop` | records the touch modes set |
+| `ssh`, `sshpass`, `rsync` | act on the temporary home instead of a Deck |
+| `sleep` | returns at once, so the launcher's waits take no time |
+
+Every fake records how it was called in a log, one line per call, and the
+tests read that log. Everything else is real: bash, Python,
+`steam_shortcuts.py` editing the shortcuts file, the keyboard helper
+listening on its port, `cp`, `rm` and `chmod`. The tests then look at the
+temporary home: which files are there, what the shortcuts file holds (read
+with `steam_shortcuts.py`), what was removed.
+
+Two details: a test that needs the launcher's real order of events makes
+the fake `sleep` take a tenth of the time asked instead of none; and the
+scripts' output goes to files, not pipes, because the launcher's
+background jobs keep its output open after it exits.
+
+### Other Python tests
+
+- `test_steam_shortcuts.py` builds its sample `shortcuts.vdf` byte by byte
+  from Steam's format, not with the module's own writer, so the module is
+  checked against the format and not against itself. Each test works in a
+  temporary Steam folder and ignores your own `~/.config/deck-tv/art`.
+- `test_osk_helper.py` starts the real keyboard helper on a free port, with
+  a fake `steam` command that records what it was asked to open, and a
+  `sleep` process standing in for the Twitch launcher it watches.
+
+### On GitHub Actions
+
+`.github/workflows/ci.yml` runs on every pull request and every push to
+`main`: two jobs, **Checks (Python 3.11)** and **Checks (Python 3.14)**,
+each with Node 22 and the runner's Google Chrome. Both run
+`tools/check.sh` in their **Lint and tests** step, so the browser tests,
+the install and launcher tests and the other Python tests show up there,
+in the step's log, rather than as checks of their own. Both jobs must pass
+before a pull request can be merged.
+
+`.github/workflows/twitch-live.yml` runs the live check (see
+[Live Twitch check](#live-twitch-check)).
+
+### No accounts or credentials
+
+No test signs in to anything or uses a password, token or key. Neither
+workflow uses GitHub secrets, and both can only read the repository. Every
+Chrome starts with a new, empty profile, so nothing comes from a browser
+you use; the live check sees Twitch the way a signed-out visitor does. The
+password and "Login Data" file in `test_install.py` are made-up
+placeholders, there to check that a password stays off command lines and
+that uninstall removes the Twitch profile.
 
 ## Manual checks on a Deck
 

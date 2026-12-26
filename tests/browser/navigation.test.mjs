@@ -307,6 +307,15 @@ test.describe("stream info", () => {
     assert.deepEqual(await browser.eval("window.__history"), [], "B did not leave");
   });
 
+  test("it closes by itself after five seconds without a press", async () => {
+    await browser.tap(BUTTON.X);
+    await sleep(200);
+    assert.equal(await infoOpen(), true);
+    await sleep(5500);
+    assert.equal(await infoOpen(), false);
+    assert.equal(await browser.highlighted(), null);
+  });
+
   test("X does nothing where there is no stream info", async () => {
     await browser.open("vod.html");
     await browser.tap(BUTTON.X);
