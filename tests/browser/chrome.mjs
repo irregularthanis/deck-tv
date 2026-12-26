@@ -44,7 +44,27 @@ const STUBS = `
   chrome.runtime = { sendMessage: (m) => { (window.__messages ||= []).push(m); return Promise.resolve(); } };
 `;
 
-export async function launch() {
+async function injectAddon(send) {
+  await send("Page.addScriptToEvaluateOnNewDocument", { source: STUBS });
+  // Chromium runs document_start content scripts once <html> exists; CDP
+  // runs these earlier, so each waits for it. A failure is kept in
+  // window.__scriptErrors for the tests to check.
+  for (const file of ["content.js", "remote.js"]) {
+    const code = readFileSync(join(addon, file), "utf8");
+    await send("Page.addScriptToEvaluateOnNewDocument", { source: `
+      (function run() {
+        if (!document.documentElement) { setTimeout(run, 0); return; }
+        try { ${code}
+        } catch (e) { (window.__scriptErrors ||= []).push(${JSON.stringify(file)} + ": " + e); }
+      })();` });
+  }
+
+}
+
+// launch() gives a page with the add-on, a stand-in controller and history
+// spies, for the stand-in test pages; launch({ addon: false }) a plain page,
+// for the live check against Twitch itself.
+export async function launch({ addon: withAddon = true } = {}) {
   const chrome = findChrome();
   if (!chrome) throw new Error("no Chrome or Chromium found (set CHROME)");
   const profile = mkdtempSync(join(tmpdir(), "deck-tv-test-"));
@@ -90,21 +110,17 @@ export async function launch() {
   });
 
   await send("Page.enable");
-  await send("Page.addScriptToEvaluateOnNewDocument", { source: STUBS });
-  // Chromium runs document_start content scripts once <html> exists; CDP
-  // runs these earlier, so each waits for it. A failure is kept in
-  // window.__scriptErrors for the tests to check.
-  for (const file of ["content.js", "remote.js"]) {
-    const code = readFileSync(join(addon, file), "utf8");
-    await send("Page.addScriptToEvaluateOnNewDocument", { source: `
-      (function run() {
-        if (!document.documentElement) { setTimeout(run, 0); return; }
-        try { ${code}
-        } catch (e) { (window.__scriptErrors ||= []).push(${JSON.stringify(file)} + ": " + e); }
-      })();` });
-  }
+  if (withAddon) await injectAddon(send);
 
   const browser = {
+    send,
+    // Load a URL and wait for its load event (and a moment after).
+    async goto(url, settle = 300) {
+      const loaded = new Promise((resolve) => listeners.push((m) => m.method === "Page.loadEventFired" && resolve()));
+      await send("Page.navigate", { url });
+      await loaded;
+      await sleep(settle);
+    },
     async open(name) {
       const loaded = new Promise((resolve) => listeners.push((m) => m.method === "Page.loadEventFired" && resolve()));
       const [file, query] = name.split("?");

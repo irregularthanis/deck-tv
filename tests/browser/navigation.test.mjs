@@ -1,7 +1,7 @@
 // Browser tests for the remote's navigation (deck/osk-extension/remote.js):
 // the D-pad highlight, A and B on lists, Y for search. Headless Chrome,
 // hand-written stand-in pages, a simulated controller.
-// Run: node --test tests/browser/   (needs Chrome or Chromium; CHROME=path)
+// Run: node --test tests/browser/*.test.mjs   (needs Chrome or Chromium; CHROME=path)
 import { test, before, after, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { launch, BUTTON, sleep } from "./chrome.mjs";
