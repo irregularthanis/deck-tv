@@ -33,6 +33,22 @@
   for (let i = 0; i < 40; i++) chat.insertAdjacentHTML("beforeend",
     `<span class="line"><button data-test="chat-badge">b</button><a href="#u${i}" data-test="chat-user">user${i}</a>: hello</span>`);
   chat.scrollTop = chat.scrollHeight;
+  // The channel button opens a stream info panel, as on Twitch: viewers,
+  // time live, a link to the channel's home page and a close button. It
+  // keeps the player controls up until "Hide player controls".
+  window.infoOpened = 0;
+  document.querySelector("[data-test=channel]").addEventListener("click", () => {
+    if (document.querySelector("[data-test=info]")) return;
+    window.infoOpened++;
+    document.querySelector("aside").insertAdjacentHTML("afterbegin", `<div data-test="info">
+      <span>3 viewers</span> <span>0:22:33</span>
+      <a href="#home" data-test="home" aria-label="Streamer home page">Streamer</a>
+      <button data-test="close-info">Close stream information</button>
+      <button data-test="hide-info" style="position:absolute;left:-10000px">Hide player controls</button></div>`);
+    const remove = () => document.querySelector("[data-test=info]")?.remove();
+    document.querySelector("[data-test=close-info]").onclick = remove;
+    document.querySelector("[data-test=hide-info]").onclick = remove;
+  });
   const canvas = document.createElement("canvas");
   const ctx = canvas.getContext("2d");
   setInterval(() => { ctx.fillStyle = `hsl(${Date.now() / 10 % 360} 50% 50%)`; ctx.fillRect(0, 0, 300, 150); }, 50);

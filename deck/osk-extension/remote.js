@@ -14,6 +14,8 @@
 // Everywhere:
 //   L1 / R1  back / forward          R3  show / hide chat (while watching)
 //   Y        search: Browse, its search box and the Steam keyboard
+//   X        stream info (viewers, time live) with the channel's home page
+//            highlighted; X again closes it
 //
 // Everything Twitch-specific is in TWITCH below. When Twitch changes its
 // site and something is not found, that button does nothing.
@@ -28,6 +30,11 @@ if (window.top === window) {
     hideControls: /^hide player controls$/i,
     // The player controls while they are on screen.
     controls: '[data-a-target="player-controls"]',
+    // Stream info: the channel button opens a panel with the viewer count,
+    // time live and a link to the channel's home page (profile, videos).
+    streamInfo: 'button[aria-label^="Open channel metadata" i]',
+    closeStreamInfo: /^close stream information$/i,
+    channelHome: 'a[aria-label$=" home page" i]',
     // Never highlighted: chat lines, the chat box and the buttons beside it.
     skip: '[data-a-target="chat-scroller"], [data-a-target="chat-input"]',
     skipNames: /^(cheer|emote picker)$/i,
@@ -341,6 +348,32 @@ if (window.top === window) {
 
   addEventListener("pointerdown", hideHighlight, true);
 
+  // ---- stream info ------------------------------------------------------
+  // X opens Twitch's stream info panel and highlights the link to the
+  // channel's home page; X again (or B, or the highlight timing out)
+  // closes it. Shown this way the panel keeps the player controls up, so
+  // closing it puts those away too.
+  function toggleStreamInfo() {
+    const close = byName(TWITCH.closeStreamInfo);
+    if (close) {
+      close.click();
+      if (hl.pinnedControls) { hl.pinnedControls = false; byName(TWITCH.hideControls)?.click(); }
+      hideHighlight();
+      return;
+    }
+    const open = document.querySelector(TWITCH.streamInfo);
+    if (!open) return;
+    open.click();
+    hl.pinnedControls = true;
+    let tries = 20;
+    const wait = () => {
+      const home = document.querySelector(TWITCH.channelHome);
+      if (home && usable(home)) highlight(home);
+      else if (--tries > 0) setTimeout(wait, 50);
+    };
+    setTimeout(wait, 50);
+  }
+
   // ---- search -----------------------------------------------------------
   // Y opens Browse with its search box focused and the Steam keyboard up.
   // Getting to Browse may load a new page, so a note in sessionStorage
@@ -381,6 +414,7 @@ if (window.top === window) {
     [BUTTON.L1]: () => history.back(),
     [BUTTON.R1]: () => history.forward(),
     [BUTTON.Y]: search,
+    [BUTTON.X]: toggleStreamInfo,
   };
   // While a video is being watched.
   const WATCHING = {

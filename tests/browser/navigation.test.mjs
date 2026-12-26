@@ -274,3 +274,44 @@ test.describe("player controls from watching", () => {
     assert.equal(await browser.eval("window.controlsHidden"), 0);
   });
 });
+
+test.describe("stream info", () => {
+  beforeEach(async () => {
+    await browser.open("channel.html");
+    await sleep(300);
+  });
+  const infoOpen = () => browser.eval(`!!document.querySelector("[data-test=info]")`);
+
+  test("X opens stream info with the channel's home page highlighted", async () => {
+    await browser.tap(BUTTON.X);
+    await sleep(200);
+    assert.equal(await infoOpen(), true);
+    assert.equal(await browser.highlighted(), "home");
+    await browser.tap(BUTTON.A);
+    assert.ok((await browser.eval("window.clicked")).includes("home"));
+  });
+
+  test("X again closes it, and the highlight", async () => {
+    await browser.tap(BUTTON.X);
+    await sleep(200);
+    await browser.tap(BUTTON.X);
+    assert.equal(await infoOpen(), false);
+    assert.equal(await browser.highlighted(), null);
+  });
+
+  test("B closes it with the highlight", async () => {
+    await browser.tap(BUTTON.X);
+    await sleep(200);
+    await browser.tap(BUTTON.B);
+    assert.equal(await infoOpen(), false);
+    assert.deepEqual(await browser.eval("window.__history"), [], "B did not leave");
+  });
+
+  test("X does nothing where there is no stream info", async () => {
+    await browser.open("vod.html");
+    await browser.tap(BUTTON.X);
+    await sleep(200);
+    assert.equal(await browser.highlighted(), null);
+    assert.equal(await browser.eval("JSON.stringify(window.__scriptErrors || [])"), "[]");
+  });
+});
