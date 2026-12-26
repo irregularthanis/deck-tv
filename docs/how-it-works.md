@@ -10,7 +10,7 @@ What each part of deck-tv does, and which Game Mode problem it solves.
   - [Chromium switches](#chromium-switches)
   - [Touch](#touch)
   - [Steam on-screen keyboard](#steam-on-screen-keyboard)
-  - [L1 and R1](#l1-and-r1)
+  - [Controller remote](#controller-remote)
   - [Mouse pointer](#mouse-pointer)
 - [Setup details](#setup-details)
 
@@ -34,7 +34,7 @@ with a small browser add-on, a keyboard helper and a launcher script.
 | `deck/bin/youtube` | Deck | Launcher for the optional YouTube entry (runs VacuumTube) |
 | `deck/bin/twitch` | Deck | Launcher for the Twitch entry |
 | `deck/bin/osk-helper.py` | Deck | Opens the Steam keyboard when the add-on asks |
-| `deck/osk-extension/` | Deck (Chromium) | The add-on: keyboard requests, touch, L1/R1, pointer |
+| `deck/osk-extension/` | Deck (Chromium) | The add-on: keyboard requests, touch, controller remote, pointer |
 | `deck/art/` | Deck | Library artwork (generated) |
 | `install.sh` | Other computer | Copies `deck/` to the Deck over ssh and runs setup |
 | `tools/make_art.py` | Other computer | Draws the artwork in `deck/art/` (needs Pillow and Noto Sans) |
@@ -148,13 +148,39 @@ its background script, which posts to `http://127.0.0.1:47811/open`.
   127.0.0.1, and has no other action.
 - It exits by itself within two seconds of the launcher ending.
 
-### L1 and R1
+### Controller remote
 
-Kiosk mode has no back button. The content script reads the controller
-through the browser's Gamepad API (Steam presents the Deck's controls as a
-standard gamepad) and calls `history.back()` on L1 and `history.forward()` on
-R1. Chromium finds gamepads through udev, which the Flatpak sandbox hides,
-so setup gives Chromium read access to `/run/udev`.
+`remote.js`, a second content script in the top page only, reads the
+controller through the browser's Gamepad API. Steam presents the Deck's
+controls as a standard gamepad, and in Game Mode it sends no key presses of
+its own for them. Chromium finds gamepads through udev, which the Flatpak
+sandbox hides, so setup gives Chromium read access to `/run/udev`.
+
+- **L1 and R1** call `history.back()` and `history.forward()` on every page:
+  kiosk mode has no back button.
+- **The player buttons** act only while a video is being watched: the
+  largest `<video>` covering at least half the page's width and height.
+  Lists and menus have none, so the buttons do nothing there. A, the
+  volume buttons and L3 work on the `<video>` element itself; B goes back.
+- **R3** presses Twitch's own chat button. Twitch shows that button only
+  with the player controls on screen, so the remote first presses Twitch's
+  (visually hidden) "Show player controls" button when it isn't there.
+- **Seeking.** Twitch's mobile player has a `<video>` with a finite
+  `duration` for past broadcasts and clips, and an infinite one for live
+  streams, where only a few seconds are buffered. For a finite one, each
+  press or repeat moves a target, shown on the remote's own bar, and the
+  video's `currentTime` is set once, 0.6 seconds after the last press, so
+  that holding the button doesn't make the video buffer at every step.
+  Twitch's own controls follow that change. The steps are 10 seconds,
+  30 seconds after two seconds held and 60 seconds after five, repeating
+  every 0.25 seconds after the first 0.4.
+- **Overlay.** The bar, the volume level and the Live tag are drawn in a
+  shadow root over the video, and never take taps.
+- Everything that depends on Twitch's page is in one table at the top of
+  `remote.js` (Twitch's button labels). When Twitch changes them, the
+  button that needs them does nothing; the rest keeps working.
+- While the Steam keyboard is open, Steam keeps the buttons for the
+  keyboard, and the page receives none.
 
 ### Mouse pointer
 

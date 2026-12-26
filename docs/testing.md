@@ -16,8 +16,18 @@ tools/check.sh
 ```
 
 This runs shellcheck on the shell scripts, checks the add-on's manifest and
-JavaScript syntax (the latter needs Node), and runs the Python tests in
+JavaScript syntax (the latter needs Node), runs the browser tests in
+`tests/browser/` (they need Node 22 or later and Chrome or Chromium; set
+`CHROME` to its path if it isn't found), and runs the Python tests in
 `tests/`:
+
+- `tests/browser/remote.test.mjs`: the controller remote in headless Chrome
+  with a simulated controller, against stand-in pages written for the tests
+  (no Twitch code or content): seeking a five-minute "past broadcast" by
+  tapping, by several taps, by holding, up to its start and end; one jump
+  per seek; the bar and volume overlays; play/pause, volume, mute, the chat
+  button; nothing seeking on a "live" stream; the player buttons doing
+  nothing on a list page; L1/R1 everywhere.
 
 - `test_steam_shortcuts.py`: reading and writing Steam's `shortcuts.vdf`
   against a sample assembled byte by byte from the format; adding entries
@@ -29,7 +39,8 @@ JavaScript syntax (the latter needs Node), and runs the Python tests in
   listening on 127.0.0.1 only, exiting with its launcher.
 
 GitHub Actions runs `tools/check.sh` on every push to `main` and every pull
-request, with Python 3.11 and 3.14.
+request, with Python 3.11 and 3.14, Node 22 and the runner's Chrome; there
+the browser tests can't be skipped (`DECK_TV_REQUIRE_BROWSER=1`).
 
 ## Manual checks on a Deck
 
@@ -61,6 +72,15 @@ a release. It takes about five minutes. Commands run over ssh or in Konsole.
 - [ ] **L1** goes back and **R1** forward (after one wake-up press at most).
 - [ ] No mouse pointer is shown; moving the right trackpad shows it, and it
       hides again after two seconds.
+- [ ] In a past broadcast: **D-pad right** shows the bar with the target 10 s
+      ahead and the video jumps on release; holding goes further in growing
+      steps; **D-pad left** goes back. Twitch's own time bar agrees after.
+- [ ] In a live stream, **D-pad right** shows the **Live** tag and doesn't
+      seek.
+- [ ] **A** pauses and plays; **View / Menu** change the volume, with the
+      level shown; **L3** mutes; **R3** hides and shows chat; **B** leaves
+      the video.
+- [ ] On the home page, **A** and the D-pad do nothing.
 - [ ] While it runs:
       `DISPLAY=:0 xprop -root STEAM_TOUCH_CLICK_MODE` prints 4.
 

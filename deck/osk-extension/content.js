@@ -32,32 +32,6 @@ addEventListener("focusin", (e) => {
   if (Date.now() - lastTap < 1000 && editableTarget(e.target)) openKeyboard();
 }, true);
 
-// Kiosk mode has no browser toolbar, so the shoulder buttons navigate:
-// L1 = back, R1 = forward (standard gamepad buttons 4 and 5). Top page only.
-if (window.top === window) {
-  const ACTIONS = { 4: () => history.back(), 5: () => history.forward() };
-  const held = new Set();
-  let polling = false;
-
-  const poll = () => {
-    const pads = [...navigator.getGamepads()].filter(Boolean);
-    for (const pad of pads) {
-      for (const [index, action] of Object.entries(ACTIONS)) {
-        const key = `${pad.index}:${index}`;
-        const pressed = pad.buttons[index]?.pressed;
-        if (pressed && !held.has(key)) action();
-        if (pressed) held.add(key); else held.delete(key);
-      }
-    }
-    polling = pads.length > 0;
-    if (polling) requestAnimationFrame(poll);
-  };
-
-  addEventListener("gamepadconnected", () => {
-    if (!polling) { polling = true; requestAnimationFrame(poll); }
-  });
-}
-
 // Hide the mouse pointer: touch never needs it. It shows while a real mouse
 // or trackpad moves and hides again after two seconds of rest. The style
 // sheet is switched on and off (Twitch rewrites <html>'s classes).
