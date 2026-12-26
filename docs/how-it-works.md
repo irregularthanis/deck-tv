@@ -185,6 +185,18 @@ sandbox hides, so setup gives Chromium read access to `/run/udev`.
   across it. Off-screen targets are scrolled into view, including rows
   that scroll sideways. A touch hides the ring; over a video it also hides
   after five seconds without input, back to watching.
+- **Player controls.** From watching, up and down first press Twitch's
+  hidden "Show player controls" button: with chat hidden the video fills
+  the page and nothing else could be highlighted. Shown that way the
+  controls stay until "Hide player controls" is pressed, which the remote
+  does when the highlight goes away. Controls already on screen are left
+  alone.
+- **Stream info.** X presses the channel button at the top of the side
+  panel ("Open channel metadata"). Twitch's panel shows the viewer count
+  and time live, and links to the channel's home page; the remote
+  highlights that link. X again presses "Close stream information".
+  (Twitch's **Share** button does nothing in Chromium on Linux: it needs
+  the system share sheet, `navigator.share`, which Linux Chromium lacks.)
 - **Search.** Y focuses the search box if the page has one. Otherwise it
   presses the bottom bar's link to Browse (or loads `/directory`), notes
   this in `sessionStorage` in case a new page loads, waits up to eight

@@ -125,6 +125,7 @@ highlight, as on a TV.
 | **A** | Press the highlighted item (on a text field: the Steam keyboard opens) |
 | **B** | Back |
 | **Y** | Search: opens Browse with the search box and the Steam keyboard |
+| **X** | On a channel: stream info (viewers, time live), with the channel's home page highlighted: **A** opens the profile and its videos. **X** again closes it |
 | **L1 / R1** | Back / forward |
 
 A touch on the screen hides the highlight; the next D-pad press brings it
@@ -140,7 +141,8 @@ back.
 | **View / Menu** (⧉ / ☰) | Player volume down / up |
 | **L3** (click the left stick) | Mute / unmute |
 | **R3** (click the right stick) | Hide / show chat |
-| **D-pad up / down** | Highlight the buttons around the player (follow, channel…). Then the D-pad moves, **A** presses, **B** hides the highlight again; it also hides after five seconds |
+| **D-pad up / down** | Bring up Twitch's player controls (Settings for quality, pause, mute, chat, full screen) and highlight them and the buttons beside the player (Follow…). Then the D-pad moves, **A** presses, **B** puts it all away again; it also goes away after five seconds |
+| **X** | Stream info, as above |
 | **Y** | Search |
 | **L1 / R1** | Back / forward (on every page) |
 

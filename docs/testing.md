@@ -34,7 +34,8 @@ JavaScript syntax (the latter needs Node), runs the browser tests in
   and chat, scrolling rows, holding, A and B, touch hiding it, Y opening
   search (across a page load), and over a video: A and the D-pad working
   the highlight, B hiding it, volume still working, hiding after five
-  seconds.
+  seconds; up/down bringing up the player controls and putting them away;
+  X opening and closing stream info.
 
 - `test_steam_shortcuts.py`: reading and writing Steam's `shortcuts.vdf`
   against a sample assembled byte by byte from the format; adding entries
@@ -95,9 +96,14 @@ a release. It takes about five minutes. Commands run over ssh or in Konsole.
 - [ ] **Y** opens Browse with the search box focused and the Steam
       keyboard up; after typing and closing the keyboard, the D-pad moves
       through the results.
-- [ ] On a channel page, **D-pad up** highlights Follow or the channel's
-      buttons, never chat; **A** presses the button, **B** hides the
-      highlight, and it hides by itself after five seconds.
+- [ ] On a channel page, **D-pad up** brings up Twitch's player controls
+      and highlights one of them or the channel's buttons, never chat;
+      **A** presses the button, **B** puts the highlight and the controls
+      away, and they go by themselves after five seconds. The same works
+      with chat hidden (video full screen).
+- [ ] **X** on a live channel opens stream info (viewers, time live) with
+      the channel's home page highlighted; **A** opens it; **X** again
+      closes the panel.
 - [ ] While it runs:
       `DISPLAY=:0 xprop -root STEAM_TOUCH_CLICK_MODE` prints 4.
 
