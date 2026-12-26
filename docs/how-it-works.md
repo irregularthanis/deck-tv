@@ -39,7 +39,9 @@ with a small browser add-on, a keyboard helper and a launcher script.
 | `install.sh` | Other computer | Copies `deck/` to the Deck over ssh and runs setup |
 | `tools/make_art.py` | Other computer | Draws the artwork in `deck/art/` (needs Pillow and Noto Sans) |
 | `tools/check.sh` | Anywhere | Lint and tests; CI runs it (see [Testing](testing.md)) |
-| `tests/` | Anywhere | Python tests for `steam_shortcuts.py` and `osk-helper.py` |
+| `tests/` | Anywhere | Browser tests for the add-on (`tests/browser/`), Python tests for the scripts, the install and the launcher |
+| `tests/live/` | Anywhere (network) | Live check that m.twitch.tv still has what the remote relies on |
+| `.github/workflows/` | GitHub Actions | The checks on every pull request, and the daily live check |
 
 ## Library entries
 
@@ -99,15 +101,19 @@ artwork.
 | Switch | Why |
 | --- | --- |
 | `--kiosk https://m.twitch.tv/` | Full screen, no toolbar or tabs |
+| `--user-data-dir=…` | deck-tv's own profile, apart from any other Chromium use |
 | `--user-agent=<Android Chrome>` | Twitch picks its mobile site by the browser's identity; the mobile site is designed for touch |
 | `--force-device-scale-factor=1.5` | Larger text and targets on the 7-inch screen |
 | `--force-dark-mode` | Pages that follow the system theme render dark |
+| `--touch-events=enabled` | Pages see touch support, as in a phone browser |
 | `--load-extension=…` | The deck-tv add-on |
 | `--silent-debugger-extension-api` | Hides the "extension is debugging this browser" bar (see [Touch](#touch)) |
 | `--ozone-platform=x11` | Game Mode runs apps under XWayland |
 | `--password-store=basic` | Game Mode has no keyring; without this Chromium waits for one |
-| `--enable-features=Vaapi…` | Ask for hardware video decoding, to save battery. Chromium still follows its GPU blocklist: overriding it (`--ignore-gpu-blocklist`, used before) froze the Deck within minutes on SteamOS 3.9.8 and later |
+| `--enable-features=Vaapi…` | Ask for hardware video decoding, to save battery. Chromium still follows its GPU blocklist: overriding it (`--ignore-gpu-blocklist`, used before) froze the Deck within minutes on the SteamOS 3.9 releases it was tried on. Also enabled: `OverscrollHistoryNavigation`, Chromium's swipe-to-go-back gesture |
 | `--autoplay-policy=no-user-gesture-required` | Streams start without an extra tap |
+| `--no-first-run`, `--no-default-browser-check` | No welcome page or default-browser question |
+| `--disable-features=Translate,TranslateUI,MediaRouter` | No translation offers or casting menu |
 
 ### Touch
 
@@ -118,7 +124,8 @@ Two separate problems:
    For non-Steam games it is 1, where a touch moves the pointer and should
    click, but Chromium received no clicks. The launcher sets it to 4, which
    passes touches through. Steam sets its own value when the game window
-   gets focus, so the launcher sets 4 after 4 and again after 10 seconds.
+   gets focus, so the launcher sets 4 after 4 and again after 10 seconds
+   (not once it has ended, if Twitch closes before).
    Steam ends the launcher on **Exit game** without letting it clean up, so
    a watcher waits for the launcher to end and sets the mode back to 1.
    Steam also ends every process the game started, so the watcher is

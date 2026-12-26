@@ -1,6 +1,6 @@
 #!/bin/bash
 # Twitch for Game Mode: Chromium full screen on Twitch's mobile site, in its
-# own profile, with the deck-tv add-on (Steam keyboard, touch, L1/R1).
+# own profile, with the deck-tv add-on (Steam keyboard, touch, controller remote).
 #
 #   twitch [URL]     settings: ~/.config/deck-tv/twitch.conf (see README)
 set -u

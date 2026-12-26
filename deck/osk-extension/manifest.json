@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Deck TV keyboard",
+  "name": "deck-tv",
   "version": "1.3",
-  "description": "Deck TV: Steam keyboard on text fields, phone touch emulation, controller remote, hidden pointer.",
+  "description": "deck-tv: Steam keyboard on text fields, phone touch emulation, controller remote, hidden pointer.",
   "host_permissions": [
     "http://127.0.0.1/*"
   ],

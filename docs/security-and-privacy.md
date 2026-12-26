@@ -49,14 +49,17 @@ permissions:
 
 | Permission | Used for |
 | --- | --- |
-| Content script on all pages | Noticing taps on text fields, reading the controller for the remote (L1/R1 and the player buttons), hiding the pointer. All pages, so that sign-in windows (Google, Apple) are covered too; the profile is only used for Twitch |
+| Content script on all pages | Noticing taps on text fields, reading the controller for the remote (L1/R1, the player buttons, the highlight, search and stream info), hiding the pointer. All pages, so that sign-in windows (Google, Apple) are covered too; the profile is only used for Twitch |
 | `debugger` | Turning on Chromium's phone touch emulation in each tab. This permission could read and change any page in the profile; the add-on only sends the two emulation commands. Chromium would normally show a warning bar for it, which the launcher hides with `--silent-debugger-extension-api` |
 | `http://127.0.0.1/*` | Posting to the keyboard helper |
 
-The add-on is about 500 lines of plain JavaScript in three files
+The add-on is about 570 lines of plain JavaScript in three files
 (`background.js`, `content.js`, `remote.js`); read them before installing if
-you like. The remote only reads the controller and works the page's own
-video and buttons; it sends nothing anywhere.
+you like. The remote reads the controller and works the page's own video
+and buttons. Beyond the page, it only asks the keyboard helper to open the
+Steam keyboard (A on a text field, and Y for search), the same way a tap on
+a text field does, and keeps a short note in the page's session storage
+while Y opens Browse. It sends nothing to any server.
 
 ## The keyboard helper
 

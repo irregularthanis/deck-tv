@@ -123,7 +123,7 @@ deck-tv relies on a few things that an app or Steam update could change:
 
 | If this changes | What stops working | What still works |
 | --- | --- | --- |
-| Chromium stops loading add-ons from the command line (Google Chrome already did; Chromium hasn't) | Automatic keyboard, phone-style touch, L1/R1, hidden pointer | Twitch itself, taps, **Steam + X** for the keyboard |
+| Chromium stops loading add-ons from the command line (Google Chrome already did; Chromium hasn't) | Automatic keyboard, phone-style touch, the controller remote (L1/R1, player buttons, highlight), hidden pointer | Twitch itself, taps, **Steam + X** for the keyboard |
 | Steam changes how it sets the touch mode | Taps in Twitch may only move the pointer | The trackpad and buttons in Twitch |
 | Twitch changes its mobile site | Layout, possibly the mobile site itself | The desktop site, with the same add-on |
 

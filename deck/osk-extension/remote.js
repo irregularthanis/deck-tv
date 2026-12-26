@@ -4,7 +4,7 @@
 //
 // Watching (a video plays, nothing highlighted):
 //   A        play / pause            View / Menu  player volume down / up
-//   B        leave the video         L3           mute
+//   B        leave the video         L3 / R3      mute / show or hide chat
 //   D-pad left / right  seek in past broadcasts and clips (hold for faster)
 //   D-pad up / down     show Twitch's player controls and highlight them
 //                       and the buttons around the player
@@ -12,7 +12,7 @@
 //   D-pad    move the highlight      A  press it      B  back (over a video:
 //                                                        hide the highlight)
 // Everywhere:
-//   L1 / R1  back / forward          R3  show / hide chat (while watching)
+//   L1 / R1  back / forward
 //   Y        search: Browse, its search box and the Steam keyboard
 //   X        stream info (viewers, time live) with the channel's home page
 //            highlighted; X again closes it
