@@ -46,6 +46,17 @@ JavaScript syntax (the latter needs Node), runs the browser tests in
 - `test_osk_helper.py`: the keyboard helper with a fake `steam` command:
   what it runs, the 0.8-second debounce, rejected paths and methods,
   listening on 127.0.0.1 only, exiting with its launcher.
+- `test_install.py`: the install path, run for real in a throwaway home
+  folder with fake `flatpak`, `steam`, `pgrep`, `systemd-run`, `xprop`, `ssh`,
+  `sshpass` and `rsync` commands: `install.sh` copying `deck/` over ssh (with
+  a password through `sshpass`) and refusing a git clone; `setup.sh` on a
+  fresh Deck, with `--youtube`, run twice, updating the add-on and its cache,
+  waiting while Twitch runs, and with Steam running (with and without
+  `--restart-steam`); `uninstall.sh` removing what setup added, keeping your
+  own artwork and Chromium overrides; and the Twitch launcher's Chromium
+  flags, settings file, keyboard helper, and setting the touch mode back
+  after exit, with and without systemd. Real Steam and Game Mode still need
+  the Deck.
 
 GitHub Actions runs `tools/check.sh` on every push to `main` and every pull
 request, with Python 3.11 and 3.14, Node 22 and the runner's Chrome; there
