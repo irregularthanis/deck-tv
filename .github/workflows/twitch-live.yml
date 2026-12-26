@@ -1,0 +1,40 @@
+name: Twitch live check
+
+# Does m.twitch.tv still have everything the controller remote relies on?
+# Daily and on demand, and on pull requests that change the remote or this
+# check. Not a required check: its result also depends on Twitch's site and
+# on what is live, so it must never block a merge.
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - deck/osk-extension/remote.js
+      - deck/bin/twitch
+      - tests/live/**
+      - tests/browser/chrome.mjs
+      - .github/workflows/twitch-live.yml
+
+permissions:
+  contents: read
+
+jobs:
+  live:
+    name: Twitch live check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Tool versions
+        run: |
+          node --version
+          google-chrome --version
+      - name: Check m.twitch.tv
+        env:
+          CHROME: google-chrome
+        # One retry after a minute, for a passing hiccup on Twitch's side.
+        run: node --test tests/live/ || { sleep 60; node --test tests/live/; }

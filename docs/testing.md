@@ -1,6 +1,7 @@
 # Testing
 
 - [Automated checks](#automated-checks)
+- [Live Twitch check](#live-twitch-check)
 - [Manual checks on a Deck](#manual-checks-on-a-deck)
   - [Install](#install)
   - [Twitch](#twitch)
@@ -49,6 +50,40 @@ JavaScript syntax (the latter needs Node), runs the browser tests in
 GitHub Actions runs `tools/check.sh` on every push to `main` and every pull
 request, with Python 3.11 and 3.14, Node 22 and the runner's Chrome; there
 the browser tests can't be skipped (`DECK_TV_REQUIRE_BROWSER=1`).
+
+## Live Twitch check
+
+```sh
+node --test tests/live/      # needs network, Node 22+ and Chrome or Chromium
+```
+
+The remote depends on Twitch's mobile site: the names of its buttons and
+links, which Twitch can change at any time. `tests/live/twitch.test.mjs`
+opens the real m.twitch.tv in headless Chrome, set up like the Deck
+(deck-tv's Android user agent from `deck/bin/twitch`, 854×534, touch), and
+checks that every entry of the `TWITCH` table in `remote.js` still finds
+something:
+
+- the home page's link to Browse, and the search box on Browse;
+- on a live channel (the first one listed under Live Channels): a live
+  video, chat, "Show player controls" bringing up the controls with the
+  chat button, "Hide player controls" putting them away, and stream info
+  with its link to the channel's home page;
+- on one of that channel's past broadcasts: a video with an end, and the
+  player controls.
+
+It reads the table from `remote.js`, so it checks what the remote really
+uses. It visits pages signed out, like any visitor, and sends nothing.
+
+The GitHub Actions workflow **Twitch live check** runs it every day, can
+be started by hand (Actions → Twitch live check → Run workflow), and runs
+on pull requests that change `remote.js`, the launcher or the check. It is
+not a required check: its result also depends on Twitch and on who is
+live, so it never blocks a merge. When it fails, the message names the entry that
+no longer matches: update it in `remote.js`, and the stand-in pages in
+`tests/browser/pages/` if Twitch's page works differently now. GitHub
+pauses scheduled workflows in a repository with no activity for 60 days;
+re-enable it on the Actions page.
 
 ## Manual checks on a Deck
 
