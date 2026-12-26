@@ -32,7 +32,8 @@ for name in google-chrome google-chrome-stable chromium chromium-browser; do
     chrome="$(command -v "$name" || true)"
 done
 if command -v node >/dev/null && [ -n "$chrome" ]; then
-    CHROME="$chrome" node --test tests/browser/*.test.mjs || fail "browser tests"
+    # One file at a time: each starts its own Chrome.
+    CHROME="$chrome" node --test --test-concurrency=1 tests/browser/*.test.mjs || fail "browser tests"
 elif [ "${DECK_TV_REQUIRE_BROWSER:-}" = 1 ]; then
     fail "browser tests need node and Chrome or Chromium"
 else
