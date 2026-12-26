@@ -27,7 +27,9 @@ This runs shellcheck on the shell scripts, checks the add-on's manifest and
 JavaScript syntax (the latter needs Node), runs the browser tests in
 `tests/browser/` (they need Node 22 or later and Chrome or Chromium; set
 `CHROME` to its path if it isn't found), and runs the Python tests in
-`tests/`:
+`tests/`.
+
+Browser tests:
 
 - `tests/browser/remote.test.mjs`: the controller remote in headless Chrome
   with a simulated controller, against stand-in pages written for the tests
@@ -45,6 +47,8 @@ JavaScript syntax (the latter needs Node), runs the browser tests in
   seconds; up/down bringing up the player controls and putting them away;
   X opening stream info, and X, B or five idle seconds closing it.
 
+Python tests:
+
 - `test_steam_shortcuts.py`: reading and writing Steam's `shortcuts.vdf`
   against a sample assembled byte by byte from the format; adding entries
   twice, keeping an existing entry's ID and play time, removing entries and
@@ -56,7 +60,8 @@ JavaScript syntax (the latter needs Node), runs the browser tests in
 - `test_install.py`: the install path, run for real in a throwaway home
   folder with fake `flatpak`, `steam`, `pgrep`, `systemd-run`, `xprop`, `ssh`,
   `sshpass` and `rsync` commands: `install.sh` copying `deck/` over ssh (with
-  a password through `sshpass`) and refusing a git clone; `setup.sh` on a
+  a password through `sshpass`, with or without a host given) and refusing
+  a git clone; `setup.sh` on a
   fresh Deck, with `--youtube`, run twice, updating the add-on and its cache,
   waiting while Twitch runs, and with Steam running (with and without
   `--restart-steam`); `uninstall.sh` removing what setup added, keeping your
@@ -83,7 +88,7 @@ checks that every entry of the `TWITCH` table in `remote.js` still finds
 something:
 
 - the home page's link to Browse, and the search box on Browse;
-- on a live channel (the first one listed under Live Channels): a live
+- on a live channel (the first one linked on Browse → All): a live
   video, chat, "Show player controls" bringing up the controls with the
   chat button, "Hide player controls" putting them away, and stream info
   with its link to the channel's home page;

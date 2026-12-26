@@ -20,6 +20,9 @@ Everything goes into your home folder; nothing needs root.
 - A Twitch entry (and, with `--youtube`, a YouTube entry) and their artwork
   in Steam's non-Steam game list.
 - The deck-tv folder itself, holding the launchers.
+- While Twitch runs, a small watcher, as a unit of your user's systemd
+  (`deck-tv-touch-mode-<number>`), that sets Steam's touch mode back when
+  Twitch ends; the unit goes away by itself after that.
 
 deck-tv doesn't collect, send or log anything. Apart from Flathub during
 setup, the only servers involved are the ones the apps themselves contact
