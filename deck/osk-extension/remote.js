@@ -6,7 +6,8 @@
 //   A        play / pause            View / Menu  player volume down / up
 //   B        leave the video         L3           mute
 //   D-pad left / right  seek in past broadcasts and clips (hold for faster)
-//   D-pad up / down     highlight the buttons around the player
+//   D-pad up / down     show Twitch's player controls and highlight them
+//                       and the buttons around the player
 // Browsing (lists, menus, or the highlight is up):
 //   D-pad    move the highlight      A  press it      B  back (over a video:
 //                                                        hide the highlight)
@@ -25,6 +26,8 @@ if (window.top === window) {
     showControls: /^show player controls$/i,
     // Its partner: the controls stay up until it is pressed.
     hideControls: /^hide player controls$/i,
+    // The player controls while they are on screen.
+    controls: '[data-a-target="player-controls"]',
     // Never highlighted: chat lines, the chat box and the buttons beside it.
     skip: '[data-a-target="chat-scroller"], [data-a-target="chat-input"]',
     skipNames: /^(cheer|emote picker)$/i,
@@ -213,7 +216,7 @@ if (window.top === window) {
   // card counts once: the small links under its picture (title, channel,
   // game, tags) are left out, and A on the picture opens it.
   const TARGETS = 'a[href], button, input:not([type="hidden"]), textarea, select, [role="tab"], [role="button"], [role="link"]';
-  const hl = { el: null, visible: false, lastInput: 0 };
+  const hl = { el: null, visible: false, lastInput: 0, pinnedControls: false };
 
   function usable(el) {
     if (el.disabled || el.closest(TWITCH.skip) || el.closest("[aria-hidden='true']")) return false;
@@ -278,6 +281,10 @@ if (window.top === window) {
   function hideHighlight() {
     hl.visible = false;
     if (overlay) overlay.ring.classList.remove("on");
+    if (hl.pinnedControls) { // put away the player controls we brought up
+      hl.pinnedControls = false;
+      byName(TWITCH.hideControls)?.click();
+    }
   }
 
   const highlighting = () => hl.visible && hl.el?.isConnected;
@@ -299,14 +306,29 @@ if (window.top === window) {
     highlight(nextTarget(hl.el.getBoundingClientRect(), direction) || hl.el);
   }
 
-  // From watching: highlight the nearest target above or below the
-  // middle of the video, or the first one when there is none that way.
+  // From watching: bring up Twitch's player controls (they hold Settings,
+  // pause, mute, chat, full screen; with chat hidden, nothing else is on
+  // screen), then highlight the nearest target above or below the middle
+  // of the video, or the first one when there is none that way. The
+  // controls go away again with the highlight.
   function highlightFromVideo(v, direction) {
-    const r = v.getBoundingClientRect();
-    const middle = { left: r.left + r.width / 2, top: r.top + r.height / 2, width: 0, height: 0,
-                     right: r.left + r.width / 2, bottom: r.top + r.height / 2 };
-    const list = targets();
-    highlight(nextTarget(middle, direction, list) || firstTarget(list));
+    const pick = () => {
+      const r = v.getBoundingClientRect();
+      const middle = { left: r.left + r.width / 2, top: r.top + r.height / 2, width: 0, height: 0,
+                       right: r.left + r.width / 2, bottom: r.top + r.height / 2 };
+      const list = targets();
+      highlight(nextTarget(middle, direction, list) || firstTarget(list));
+    };
+    const show = !document.querySelector(TWITCH.controls) && byName(TWITCH.showControls);
+    if (!show) { pick(); return; }
+    show.click();
+    hl.pinnedControls = true;
+    hl.lastInput = performance.now();
+    let tries = 10;
+    const wait = () => {
+      if (document.querySelector(TWITCH.controls) || --tries <= 0) pick(); else setTimeout(wait, 50);
+    };
+    setTimeout(wait, 50);
   }
 
   function openKeyboard() {

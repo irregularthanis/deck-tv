@@ -29,16 +29,10 @@
 </aside>
 <script src="player.js"></script>
 <script>
-  window.clicked = [];
   const chat = document.getElementById("chat");
   for (let i = 0; i < 40; i++) chat.insertAdjacentHTML("beforeend",
     `<span class="line"><button data-test="chat-badge">b</button><a href="#u${i}" data-test="chat-user">user${i}</a>: hello</span>`);
   chat.scrollTop = chat.scrollHeight;
-  addEventListener("click", (e) => {
-    const t = e.target.closest("[data-test]");
-    if (t) window.clicked.push(t.dataset.test);
-    if (e.target.closest("a")) e.preventDefault();
-  });
   const canvas = document.createElement("canvas");
   const ctx = canvas.getContext("2d");
   setInterval(() => { ctx.fillStyle = `hsl(${Date.now() / 10 % 360} 50% 50%)`; ctx.fillRect(0, 0, 300, 150); }, 50);

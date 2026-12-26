@@ -160,7 +160,9 @@ test.describe("highlight over a video", () => {
     assert.equal(await browser.eval(`document.querySelector("video").paused`), true, "A still pauses");
     assert.equal(await browser.highlighted(), null);
     await browser.tap(BUTTON.UP);
-    assert.match(await browser.highlighted(), /^(channel|follow|subscribe)$/);
+    await sleep(200);
+    // the side panel's buttons or, since up/down bring them up, the player's
+    assert.match(await browser.highlighted(), /^(channel|follow|subscribe|settings|pause|chat)$/);
   });
 
   test("chat and the chat box's buttons are never highlighted", async () => {
@@ -175,6 +177,7 @@ test.describe("highlight over a video", () => {
 
   test("with the highlight up, A presses it instead of pausing", async () => {
     await browser.tap(BUTTON.UP);
+    await sleep(200);
     const target = await browser.highlighted();
     await browser.tap(BUTTON.A);
     assert.deepEqual(await clicked(), [target]);
@@ -183,6 +186,7 @@ test.describe("highlight over a video", () => {
 
   test("with the highlight up, left and right move instead of seeking", async () => {
     await browser.tap(BUTTON.UP);
+    await sleep(200);
     const before = await browser.highlighted();
     await browser.tap(BUTTON.RIGHT);
     assert.notEqual(await browser.highlighted(), before);
@@ -211,5 +215,62 @@ test.describe("highlight over a video", () => {
     assert.notEqual(await browser.highlighted(), null);
     await sleep(2600);
     assert.equal(await browser.highlighted(), null);
+  });
+});
+
+test.describe("player controls from watching", () => {
+  beforeEach(async () => {
+    await browser.open("vod.html"); // nothing else on the page: like a full-screen stream
+    await sleep(300);
+  });
+
+  test("up brings up Twitch's controls and highlights one", async () => {
+    await browser.tap(BUTTON.UP);
+    await sleep(200);
+    assert.equal(await browser.eval("window.controlsShown"), 1);
+    assert.equal(await browser.highlighted(), "settings");
+  });
+
+  test("down highlights a control below the middle", async () => {
+    await browser.tap(BUTTON.DOWN);
+    await sleep(300);
+    assert.equal(await browser.highlighted(), "chat");
+  });
+
+  test("the D-pad moves between the controls and A presses one", async () => {
+    await browser.tap(BUTTON.UP);
+    await sleep(200);
+    await browser.tap(BUTTON.DOWN);
+    assert.equal(await browser.highlighted(), "chat", "straight down from Settings");
+    await browser.tap(BUTTON.LEFT);
+    assert.equal(await browser.highlighted(), "pause");
+    await browser.tap(BUTTON.A);
+    assert.deepEqual(await browser.eval("window.clicked"), ["pause"]);
+  });
+
+  test("B hides the highlight and puts the controls away", async () => {
+    await browser.tap(BUTTON.UP);
+    await sleep(200);
+    await browser.tap(BUTTON.B);
+    assert.equal(await browser.highlighted(), null);
+    assert.equal(await browser.eval("window.controlsHidden"), 1);
+    assert.deepEqual(await browser.eval("window.__history"), [], "B did not leave");
+  });
+
+  test("the controls go away with the highlight after five seconds", async () => {
+    await browser.tap(BUTTON.UP);
+    await sleep(5600);
+    assert.equal(await browser.highlighted(), null);
+    assert.equal(await browser.eval("window.controlsHidden"), 1);
+  });
+
+  test("controls already on screen are not brought up again, nor put away", async () => {
+    await browser.eval(`document.querySelector('[aria-label="Show player controls"]').click()`);
+    await browser.tap(BUTTON.UP);
+    await sleep(200);
+    assert.equal(await browser.eval("window.controlsShown"), 1);
+    assert.equal(await browser.highlighted(), "settings");
+    await browser.tap(BUTTON.B);
+    assert.equal(await browser.eval("window.controlsHidden"), 0);
   });
 });
