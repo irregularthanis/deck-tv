@@ -53,6 +53,7 @@ case "$1" in
             printf '[Context]\nfilesystems=%s;\n' "${3#--filesystem=}" > "$overrides/$4"
         fi ;;
     run)
+        [ -f "$FAKE/quick-exit" ] && exit 0
         # stay up until the launcher has set its touch mode twice, as a
         # Chromium that keeps running would
         for _ in $(seq 200); do
@@ -99,7 +100,11 @@ rm -rf "$dest"
 mkdir -p "$dest"
 cp -a "$src/." "$dest/"
 ''',
-    "sleep": f'exec "{REAL_SLEEP}" 0.01\n',
+    # returns at once; with $FAKE/slow-sleep, takes a tenth of the time asked
+    "sleep": f'''
+[ -f "$FAKE/slow-sleep" ] && exec "{REAL_SLEEP}" "$(awk "BEGIN {{ print $1 / 10 }}")"
+exec "{REAL_SLEEP}" 0.01
+''',
 }
 
 
@@ -524,6 +529,17 @@ class Launcher(unittest.TestCase):
         self.launch()
         self.assertTrue(wait_for(lambda: self.touch_modes()[-1:] == ["1"]),
                         f"touch mode not restored: {self.touch_modes()}")
+
+    def test_chromium_quitting_at_once_leaves_touch_mode_restored(self):
+        # Chromium gone before the launcher sets touch mode 4 (at 4 s and 10 s,
+        # here 0.4 s and 1 s): nothing may set 4 after the watcher's restore.
+        (self.deck.fake / "slow-sleep").touch()
+        (self.deck.fake / "quick-exit").touch()
+        self.launch()
+        self.assertTrue(wait_for(lambda: self.touch_modes()[-1:] == ["1"]),
+                        f"touch mode not restored: {self.touch_modes()}")
+        time.sleep(1.5)
+        self.assertEqual(self.touch_modes(), ["1"])
 
     def test_keyboard_helper_runs_while_twitch_runs_and_stops_after(self):
         def listening():
