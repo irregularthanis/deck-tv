@@ -1,8 +1,8 @@
 name: Twitch live check
 
 # Does m.twitch.tv still have everything the controller remote relies on?
-# Daily and on demand, and on pull requests that change the remote or this
-# check. Not a required check: its result also depends on Twitch's site and
+# Daily and on demand, and on pull requests that change the remote, the
+# launcher, the browser test driver or this check. Not a required check: its result also depends on Twitch's site and
 # on what is live, so it must never block a merge.
 on:
   schedule:

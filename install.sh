@@ -10,8 +10,12 @@
 # key, install sshpass and run:  SSHPASS='your password' ./install.sh ...
 set -euo pipefail
 
-host="${1:-deck@steamdeck}"
-shift || true
+# The host is optional: an argument starting with - is already an option.
+host=deck@steamdeck
+if [ $# -gt 0 ] && [ "${1#-}" = "$1" ]; then
+    host=$1
+    shift
+fi
 here="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
 
 ssh=(ssh)

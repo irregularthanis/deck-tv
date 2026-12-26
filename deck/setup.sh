@@ -1,6 +1,7 @@
 #!/bin/bash
-# Installs deck-tv on a Steam Deck: Chromium, the Twitch add-on and the
-# Twitch entry in the Game Mode library. Safe to run again.
+# Installs deck-tv on a Steam Deck: Chromium, the Twitch add-on, Chromium's
+# access to the controller (/run/udev) and the Twitch entry in the Game Mode
+# library. Safe to run again.
 #
 #   setup.sh [--restart-steam] [--youtube]
 #
@@ -19,7 +20,7 @@ for arg in "$@"; do
     case "$arg" in
         --restart-steam) restart_steam=1 ;;
         --youtube) entries+=(youtube); apps+=(rocks.shy.VacuumTube) ;;
-        *) sed -n '2,11s/^# \{0,1\}//p' "$0"; exit 2 ;;
+        *) sed -n '2,/^[^#]/s/^# \{0,1\}//p' "$0"; exit 2 ;;
     esac
 done
 

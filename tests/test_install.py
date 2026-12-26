@@ -330,6 +330,12 @@ class Setup(unittest.TestCase):
         self.assertIn("setup.sh [--restart-steam] [--youtube]", result.stdout)
         self.assertEqual(self.deck.calls(), [])
 
+    def test_usage_is_the_whole_header(self):
+        result = self.deck.setup("--bogus")
+        self.assertTrue(result.stdout.startswith("Installs deck-tv"), result.stdout)
+        self.assertIn("project, from Flathub and add a YouTube entry for it", result.stdout)
+        self.assertNotIn("set -euo", result.stdout)
+
 
 class Uninstall(unittest.TestCase):
     def setUp(self):
@@ -405,6 +411,15 @@ class Uninstall(unittest.TestCase):
         self.assertEqual(d.vdf.read_bytes(), before)
         self.assertFalse(d.chromium.exists())
 
+    def test_unknown_option_prints_the_whole_usage(self):
+        d = self.deck
+        result = d.uninstall("--bogus")
+        self.assertEqual(result.returncode, 2)
+        self.assertTrue(result.stdout.startswith("Removes deck-tv"), result.stdout)
+        self.assertIn("This folder itself is left for you to delete.", result.stdout)
+        self.assertNotIn("set -euo", result.stdout)
+        self.assertTrue(d.chromium.exists())
+
     def test_restart_steam_removes_the_entries(self):
         d = self.deck
         d.start_steam()
@@ -441,6 +456,14 @@ class InstallOverSsh(unittest.TestCase):
         result = self.install()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertEqual({c[0] for c in self.deck.calls("ssh")}, {"deck@steamdeck"})
+
+    def test_options_without_a_host_use_the_default_host(self):
+        d = self.deck
+        result = self.install("--youtube")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual({c[0] for c in d.calls("ssh")}, {"deck@steamdeck"})
+        self.assertEqual(d.calls("rsync")[0][-1], "deck@steamdeck:deck-tv/")
+        self.assertEqual(d.names(), ["Some Emulator", "Another Game", "YouTube", "Twitch"])
 
     def test_password_goes_through_sshpass(self):
         d = self.deck

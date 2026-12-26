@@ -1,7 +1,8 @@
 #!/bin/bash
 # Removes deck-tv from a Steam Deck: its library entries (Twitch, and
 # YouTube if added) and their artwork, the Twitch browser profile (logins
-# included) and the add-on.
+# included), the add-on, the settings file and Chromium's access to the
+# controller (/run/udev).
 #
 #   uninstall.sh                   entries are removed only if Steam is closed
 #   uninstall.sh --restart-steam   closes Steam for a few seconds to remove them
@@ -19,7 +20,7 @@ for arg in "$@"; do
     case "$arg" in
         --restart-steam) restart_steam=1 ;;
         --apps) apps=1 ;;
-        *) sed -n '2,12s/^# \{0,1\}//p' "$0"; exit 2 ;;
+        *) sed -n '2,/^[^#]/s/^# \{0,1\}//p' "$0"; exit 2 ;;
     esac
 done
 

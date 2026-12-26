@@ -37,9 +37,10 @@ own, with:
   selection when you drag;
 - the Steam on-screen keyboard opening when you tap a text field (search,
   chat, login);
-- a controller remote: play, pause, volume and seeking on the buttons,
-  like a TV app, and **L1/R1** for back and forward, since full-screen mode
-  has no toolbar;
+- a controller remote, like a TV app's: play, pause, volume and seeking
+  on the buttons, the D-pad moving a highlight through pages, **Y** for
+  search, **X** for stream info, and **L1/R1** for back and forward, since
+  full-screen mode has no toolbar;
 - dark mode, and no mouse pointer on screen.
 
 ## Requirements
