@@ -171,8 +171,25 @@ sandbox hides, so setup gives Chromium read access to `/run/udev`.
   Twitch's own controls follow that change. The steps are 10 seconds,
   30 seconds after two seconds held and 60 seconds after five, repeating
   every 0.25 seconds after the first 0.4.
-- **Overlay.** The bar, the volume level and the Live tag are drawn in a
-  shadow root over the video, and never take taps.
+- **Overlay.** The bar, the volume level, the Live tag and the highlight
+  ring are drawn in a shadow root over the page, and never take taps.
+- **Highlight.** On lists, and over a video after up or down, the D-pad
+  moves a ring between *targets*: links, buttons, fields and tabs on the
+  page, minus chat (`chat-scroller`, `chat-input` and the Cheer and Emote
+  buttons) and anything inside another target. A card on Twitch is a big
+  picture with five or so small links under it (title, channel, game,
+  tags, more actions), so small targets in the 110 px under a picture of
+  10,000 px² or more are left out, and A on the picture opens the card.
+  Each press picks the nearest target whose middle lies past that side of
+  the current one: distance along the direction plus three times the gap
+  across it. Off-screen targets are scrolled into view, including rows
+  that scroll sideways. A touch hides the ring; over a video it also hides
+  after five seconds without input, back to watching.
+- **Search.** Y focuses the search box if the page has one. Otherwise it
+  presses the bottom bar's link to Browse (or loads `/directory`), notes
+  this in `sessionStorage` in case a new page loads, waits up to eight
+  seconds for the box, focuses it and asks the keyboard helper for the
+  Steam keyboard.
 - Everything that depends on Twitch's page is in one table at the top of
   `remote.js` (Twitch's button labels). When Twitch changes them, the
   button that needs them does nothing; the rest keeps working.

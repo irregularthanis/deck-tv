@@ -28,6 +28,13 @@ JavaScript syntax (the latter needs Node), runs the browser tests in
   per seek; the bar and volume overlays; play/pause, volume, mute, the chat
   button; nothing seeking on a "live" stream; the player buttons doing
   nothing on a list page; L1/R1 everywhere.
+- `tests/browser/navigation.test.mjs`: the D-pad highlight on stand-in
+  home, Browse and channel pages: where it starts, moving along rows and
+  between rows to the tabs and bottom bar, skipping a card's small links
+  and chat, scrolling rows, holding, A and B, touch hiding it, Y opening
+  search (across a page load), and over a video: A and the D-pad working
+  the highlight, B hiding it, volume still working, hiding after five
+  seconds.
 
 - `test_steam_shortcuts.py`: reading and writing Steam's `shortcuts.vdf`
   against a sample assembled byte by byte from the format; adding entries
@@ -80,7 +87,17 @@ a release. It takes about five minutes. Commands run over ssh or in Konsole.
 - [ ] **A** pauses and plays; **View / Menu** change the volume, with the
       level shown; **L3** mutes; **R3** hides and shows chat; **B** leaves
       the video.
-- [ ] On the home page, **A** and the D-pad do nothing.
+- [ ] On the home page, the first D-pad press shows the highlight on the
+      first card; the D-pad moves card by card (not to a card's title or
+      channel links), down to the next row and the bottom bar; rows
+      scroll sideways; **A** opens a card, **B** goes back.
+- [ ] A tap hides the highlight.
+- [ ] **Y** opens Browse with the search box focused and the Steam
+      keyboard up; after typing and closing the keyboard, the D-pad moves
+      through the results.
+- [ ] On a channel page, **D-pad up** highlights Follow or the channel's
+      buttons, never chat; **A** presses the button, **B** hides the
+      highlight, and it hides by itself after five seconds.
 - [ ] While it runs:
       `DISPLAY=:0 xprop -root STEAM_TOUCH_CLICK_MODE` prints 4.
 

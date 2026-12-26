@@ -114,7 +114,23 @@ Game Mode can stay open while it runs.
 
 ### Controller
 
-While a video plays:
+The controller works like a TV app's remote, in two modes.
+
+**Browsing** (lists, menus, the search page): the D-pad moves a purple
+highlight, as on a TV.
+
+| Button | Does |
+| --- | --- |
+| **D-pad** | Move the highlight (hold to keep moving). A card counts as one item; chat is skipped |
+| **A** | Press the highlighted item (on a text field: the Steam keyboard opens) |
+| **B** | Back |
+| **Y** | Search: opens Browse with the search box and the Steam keyboard |
+| **L1 / R1** | Back / forward |
+
+A touch on the screen hides the highlight; the next D-pad press brings it
+back.
+
+**Watching** (a video plays and nothing is highlighted):
 
 | Button | Does |
 | --- | --- |
@@ -124,6 +140,8 @@ While a video plays:
 | **View / Menu** (⧉ / ☰) | Player volume down / up |
 | **L3** (click the left stick) | Mute / unmute |
 | **R3** (click the right stick) | Hide / show chat |
+| **D-pad up / down** | Highlight the buttons around the player (follow, channel…). Then the D-pad moves, **A** presses, **B** hides the highlight again; it also hides after five seconds |
+| **Y** | Search |
 | **L1 / R1** | Back / forward (on every page) |
 
 Touch, the trackpads and the Deck's own volume buttons work as before.

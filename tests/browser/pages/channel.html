@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<title>Channel</title>
+<!-- Shaped like a Twitch channel page in landscape: the player on the left
+     two thirds, a side panel with the channel's buttons, chat and the chat
+     box. Uses the live stand-in stream. -->
+<style>
+  body { margin: 0; display: flex; height: 100vh; font: 14px sans-serif; }
+  #player { position: relative; width: 569px; height: 100vh; }
+  video { width: 100%; height: 100%; background: #000; }
+  aside { flex: 1; display: flex; flex-direction: column; }
+  .head { display: flex; gap: 8px; padding: 8px; }
+  #chat { flex: 1; overflow-y: auto; }
+  .line { display: block; }
+  .chatbox { display: flex; gap: 6px; padding: 6px; }
+</style>
+<div id="player"><video autoplay muted></video></div>
+<aside>
+  <div class="head">
+    <button data-test="channel" aria-label="Open channel metadata">Ch</button>
+    <button data-test="follow" aria-label="Follow">Follow</button>
+    <button data-test="subscribe" aria-label="Subscribe">Sub</button>
+  </div>
+  <div id="chat" data-a-target="chat-scroller"></div>
+  <div class="chatbox">
+    <div data-a-target="chat-input" contenteditable="true" role="textbox" style="flex:1">Send a message</div>
+    <button aria-label="Cheer" data-test="cheer">$</button>
+    <button aria-label="Emote picker" data-test="emote">☺</button>
+  </div>
+</aside>
+<script src="player.js"></script>
+<script>
+  window.clicked = [];
+  const chat = document.getElementById("chat");
+  for (let i = 0; i < 40; i++) chat.insertAdjacentHTML("beforeend",
+    `<span class="line"><button data-test="chat-badge">b</button><a href="#u${i}" data-test="chat-user">user${i}</a>: hello</span>`);
+  chat.scrollTop = chat.scrollHeight;
+  addEventListener("click", (e) => {
+    const t = e.target.closest("[data-test]");
+    if (t) window.clicked.push(t.dataset.test);
+    if (e.target.closest("a")) e.preventDefault();
+  });
+  const canvas = document.createElement("canvas");
+  const ctx = canvas.getContext("2d");
+  setInterval(() => { ctx.fillStyle = `hsl(${Date.now() / 10 % 360} 50% 50%)`; ctx.fillRect(0, 0, 300, 150); }, 50);
+  const video = document.querySelector("video");
+  video.srcObject = canvas.captureStream(20);
+  window.seeks = 0;
+  video.addEventListener("seeking", () => window.seeks++);
+  addPlayerControls(document.getElementById("player"));
+</script>

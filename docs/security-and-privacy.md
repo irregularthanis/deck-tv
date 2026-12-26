@@ -53,7 +53,7 @@ permissions:
 | `debugger` | Turning on Chromium's phone touch emulation in each tab. This permission could read and change any page in the profile; the add-on only sends the two emulation commands. Chromium would normally show a warning bar for it, which the launcher hides with `--silent-debugger-extension-api` |
 | `http://127.0.0.1/*` | Posting to the keyboard helper |
 
-The add-on is about 300 lines of plain JavaScript in three files
+The add-on is about 500 lines of plain JavaScript in three files
 (`background.js`, `content.js`, `remote.js`); read them before installing if
 you like. The remote only reads the controller and works the page's own
 video and buttons; it sends nothing anywhere.

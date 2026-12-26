@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<title>Home</title>
+<!-- Shaped like Twitch's mobile home page in landscape (854×534 CSS px):
+     top bar, tabs, rows of cards that scroll sideways, a fixed bottom bar.
+     Each card is a big picture button with small links under it.
+     Hand-written for the tests; no Twitch code or content. -->
+<style>
+  body { margin: 0; font: 14px sans-serif; padding-bottom: 70px; }
+  header, .tabs { display: flex; gap: 12px; padding: 8px; }
+  .row { display: flex; gap: 8px; overflow-x: auto; padding: 8px; }
+  .card { flex: 0 0 214px; position: relative; }
+  .pic { width: 214px; height: 120px; display: block; border: 0; background: #446; }
+  .card a, .card .more, .card .tag { display: inline-block; margin: 2px; }
+  nav { position: fixed; left: 0; right: 0; bottom: 0; height: 57px; display: flex; background: #222; }
+  nav a { flex: 1; color: #fff; text-align: center; line-height: 57px; }
+</style>
+<header><a href="#home" data-test="logo">Logo</a><button data-test="bits">Get Bits</button></header>
+<div class="tabs"><a href="#following" role="tab" data-test="tab-following">Following</a><a href="#live" role="tab" data-test="tab-live">Live</a></div>
+<main id="rows"></main>
+<nav>
+  <a href="#home" data-test="nav-home">Home</a>
+  <a href="/directory" data-test="nav-browse">Browse</a>
+  <a href="#activity" data-test="nav-activity">Activity</a>
+  <a href="#profile" data-test="nav-profile">Profile</a>
+</nav>
+<script>
+  window.clicked = [];
+  const rows = document.getElementById("rows");
+  for (let row = 0; row < 3; row++) {
+    const div = document.createElement("div");
+    div.className = "row";
+    div.dataset.test = `row-${row}`;
+    for (let i = 0; i < 8; i++) {
+      const id = `${row}-${i}`;
+      div.insertAdjacentHTML("beforeend", `<div class="card">
+        <button class="pic" data-test="card-${id}" aria-label="Stream ${id}"></button>
+        <a href="#avatar-${id}" data-test="small">av</a>
+        <a href="#title-${id}" data-test="small">Title ${id}</a>
+        <a href="#channel-${id}" data-test="small">Channel</a>
+        <button class="tag" data-test="small">Tag</button>
+        <button class="more" data-test="small" aria-label="More channel actions">⋮</button>
+      </div>`);
+    }
+    rows.appendChild(div);
+  }
+  addEventListener("click", (e) => {
+    const t = e.target.closest("[data-test]");
+    if (t) window.clicked.push(t.dataset.test);
+    if (t?.dataset.test === "nav-browse") { e.preventDefault(); location.assign("browse.html"); }
+    else if (e.target.closest("a")) e.preventDefault();
+  });
+</script>
