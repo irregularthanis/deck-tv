@@ -30,11 +30,15 @@ helper=$!
 trap 'kill "$helper" 2>/dev/null' EXIT
 # Put Steam's touch mode back once this launcher is gone. Steam kills the
 # launcher on Exit game before a trap could run, so a separate watcher does it.
+# Steam also ends every process the game started, so the watcher runs under
+# the user's systemd instead, outside the game; setsid is the fallback.
 # (Not "the mode found at start": a session that was cut short can leave 4.)
 # shellcheck disable=SC2016  # $1 and $2 are the inner shell's arguments
-setsid sh -c 'while kill -0 "$1" 2>/dev/null; do sleep 1; done
-    DISPLAY=:0 xprop -root -f STEAM_TOUCH_CLICK_MODE 32c -set STEAM_TOUCH_CLICK_MODE "$2"' \
-    sh $$ "$RESTORE_TOUCH_MODE" </dev/null >/dev/null 2>&1 &
+restore='while kill -0 "$1" 2>/dev/null; do sleep 1; done
+    DISPLAY=:0 xprop -root -f STEAM_TOUCH_CLICK_MODE 32c -set STEAM_TOUCH_CLICK_MODE "$2"'
+systemd-run --user --quiet --collect --unit="deck-tv-touch-mode-$$" \
+        sh -c "$restore" sh $$ "$RESTORE_TOUCH_MODE" >/dev/null 2>&1 \
+    || setsid sh -c "$restore" sh $$ "$RESTORE_TOUCH_MODE" </dev/null >/dev/null 2>&1 &
 # Steam sets its own mode as the game window gets focus, so set ours after that.
 (sleep 4; touch_mode "$TOUCH_MODE"; sleep 6; touch_mode "$TOUCH_MODE") &
 

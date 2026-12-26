@@ -68,9 +68,11 @@ a release. It takes about five minutes. Commands run over ssh or in Konsole.
 
 - [ ] **Steam button → Exit game** returns to the library.
 - [ ] Nothing is left running:
-      `pgrep -af 'osk-helper|chromium'` prints nothing.
+      `pgrep -af 'osk-helper|/app/chromium/chrome'` prints nothing.
 - [ ] The touch mode is back: `DISPLAY=:0 xprop -root STEAM_TOUCH_CLICK_MODE`
       prints 1.
+- [ ] The watcher is gone too:
+      `systemctl --user list-units --all 'deck-tv-touch-mode-*'` lists no units.
 - [ ] Taps work normally in another game.
 
 ### YouTube entry
