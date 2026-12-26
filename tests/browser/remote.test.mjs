@@ -1,6 +1,6 @@
 // Browser tests for the controller remote (deck/osk-extension/remote.js),
 // in headless Chrome against hand-written stand-in pages.
-// Run: node --test tests/browser/   (needs Chrome or Chromium; CHROME=path)
+// Run: node --test tests/browser/*.test.mjs   (needs Chrome or Chromium; CHROME=path)
 import { test, before, after, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { launch, BUTTON, sleep } from "./chrome.mjs";

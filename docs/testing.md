@@ -54,7 +54,7 @@ the browser tests can't be skipped (`DECK_TV_REQUIRE_BROWSER=1`).
 ## Live Twitch check
 
 ```sh
-node --test tests/live/      # needs network, Node 22+ and Chrome or Chromium
+node --test tests/live/*.test.mjs   # needs network, Node 22+ and Chrome or Chromium
 ```
 
 The remote depends on Twitch's mobile site: the names of its buttons and

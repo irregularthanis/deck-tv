@@ -37,4 +37,4 @@ jobs:
         env:
           CHROME: google-chrome
         # One retry after a minute, for a passing hiccup on Twitch's side.
-        run: node --test tests/live/ || { sleep 60; node --test tests/live/; }
+        run: node --test tests/live/*.test.mjs || { sleep 60; node --test tests/live/*.test.mjs; }

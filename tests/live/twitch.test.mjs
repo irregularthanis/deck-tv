@@ -7,7 +7,7 @@
 // Needs network; CI runs it daily and on demand (.github/workflows/
 // twitch-live.yml), not on every pull request. It only reads pages, signed
 // out, like any visitor.
-// Run: node --test tests/live/   (needs Chrome or Chromium; CHROME=path)
+// Run: node --test tests/live/*.test.mjs   (needs Chrome or Chromium; CHROME=path)
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
