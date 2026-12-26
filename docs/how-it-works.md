@@ -106,7 +106,7 @@ artwork.
 | `--silent-debugger-extension-api` | Hides the "extension is debugging this browser" bar (see [Touch](#touch)) |
 | `--ozone-platform=x11` | Game Mode runs apps under XWayland |
 | `--password-store=basic` | Game Mode has no keyring; without this Chromium waits for one |
-| `--enable-features=Vaapi…`, `--ignore-gpu-blocklist` | Ask for hardware video decoding, to save battery |
+| `--enable-features=Vaapi…` | Ask for hardware video decoding, to save battery. Chromium still follows its GPU blocklist: overriding it (`--ignore-gpu-blocklist`, used before) froze the Deck within minutes on SteamOS 3.9.8 and later |
 | `--autoplay-policy=no-user-gesture-required` | Streams start without an extra tap |
 
 ### Touch
