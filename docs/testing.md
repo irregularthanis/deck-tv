@@ -233,11 +233,14 @@ background jobs keep its output open after it exits.
 
 `.github/workflows/ci.yml` runs on every pull request and every push to
 `main`: two jobs, **Checks (Python 3.11)** and **Checks (Python 3.14)**,
-each with Node 22 and the runner's Google Chrome. Both run
-`tools/check.sh` in their **Lint and tests** step, so the browser tests,
-the install and launcher tests and the other Python tests show up there,
-in the step's log, rather than as checks of their own. Both jobs must pass
-before a pull request can be merged.
+each with Node 22 and the runner's Google Chrome. In each job, the
+**Install and launcher tests** step runs `tests/test_install.py` on its
+own, listing every test in its log, so its result shows separately in the
+run's view. The **Lint and tests** step then runs `tools/check.sh`, the
+same as locally: shellcheck, the add-on checks, the browser tests and all
+the Python tests, the install tests again included (they take about five
+seconds). It runs even when the step before failed, so one failure doesn't
+hide another. Both jobs must pass before a pull request can be merged.
 
 `.github/workflows/twitch-live.yml` runs the live check (see
 [Live Twitch check](#live-twitch-check)).

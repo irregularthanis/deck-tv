@@ -32,7 +32,13 @@ jobs:
           shellcheck --version | head -2
           node --version
           google-chrome --version
+      # Also part of tools/check.sh below; run first on their own so their
+      # result shows as a step of its own. About 5 s.
+      - name: Install and launcher tests
+        run: python3 -W error::ResourceWarning -m unittest discover -s tests -p test_install.py -v
       - name: Lint and tests
+        # run even when the step above failed, so every result shows
+        if: success() || failure()
         env:
           DECK_TV_REQUIRE_BROWSER: 1
         run: tools/check.sh
