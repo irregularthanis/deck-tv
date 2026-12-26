@@ -10,6 +10,7 @@ touch mode. They prove nothing about real Steam or Game Mode: that still
 takes the Deck (see docs/testing.md).
 """
 import os
+import re
 import shutil
 import socket
 import stat
@@ -465,6 +466,16 @@ class InstallOverSsh(unittest.TestCase):
         self.assertEqual(d.calls("rsync")[0][-1], "deck@steamdeck:deck-tv/")
         self.assertEqual(d.names(), ["Some Emulator", "Another Game", "YouTube", "Twitch"])
 
+    def test_unknown_option_prints_usage_and_touches_nothing(self):
+        d = self.deck
+        for args in (["deck@steamdeck", "--bogus"], ["--help"]):
+            result = self.install(*args)
+            self.assertEqual(result.returncode, 2, args)
+            self.assertTrue(result.stdout.startswith("Installs deck-tv on a Steam Deck from another computer"),
+                            result.stdout)
+            self.assertIn("./install.sh [user@host] [--restart-steam] [--youtube]", result.stdout)
+        self.assertEqual(d.calls(), [])
+
     def test_password_goes_through_sshpass(self):
         d = self.deck
         result = self.install("deck@10.0.0.2", env={"SSHPASS": "secret"})
@@ -492,11 +503,12 @@ class Launcher(unittest.TestCase):
         self.port = free_port()
         self.conf = d.home / ".config/deck-tv/twitch.conf"
         self.conf.parent.mkdir(parents=True)
-        # a free port for the keyboard helper, so a real one is never in the way
-        self.conf.write_text(f"PORT={self.port}\n")
+        self.conf.write_text("")
 
     def launch(self, *args):
-        result = self.deck.run(self.deck.deck_tv / "bin/twitch", *args)
+        # a free port for the keyboard helper, so a real one is never in the way
+        result = self.deck.run(self.deck.deck_tv / "bin/twitch", *args,
+                               env={"DECK_TV_TEST_PORT": str(self.port)})
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         runs = [c for c in self.deck.calls("flatpak") if c[0] == "run"]
         self.assertEqual(len(runs), 1)
@@ -530,7 +542,7 @@ class Launcher(unittest.TestCase):
         self.assertNotIn("--ignore-gpu-blocklist", flags)
 
     def test_url_argument_and_settings_file(self):
-        self.conf.write_text(f"PORT={self.port}\nSCALE=1.25\nEXTRA_FLAGS=(--disable-gpu --lang=pt-BR)\n")
+        self.conf.write_text("SCALE=1.25\nEXTRA_FLAGS=(--disable-gpu --lang=pt-BR)\n")
         run = self.launch("https://m.twitch.tv/directory")
         flags = run[2:]
         self.assertEqual(flags[flags.index("--kiosk") + 1], "https://m.twitch.tv/directory")
@@ -564,14 +576,16 @@ class Launcher(unittest.TestCase):
         time.sleep(1.5)
         self.assertEqual(self.touch_modes(), ["1"])
 
-    def test_keyboard_helper_runs_while_twitch_runs_and_stops_after(self):
-        def listening():
-            try:
-                socket.create_connection(("127.0.0.1", self.port), timeout=0.2).close()
-                return True
-            except OSError:
-                return False
-        # flatpak run reports whether the helper was up while "Chromium" ran
+    def listening(self):
+        try:
+            socket.create_connection(("127.0.0.1", self.port), timeout=0.2).close()
+            return True
+        except OSError:
+            return False
+
+    def report_helper(self):
+        """Make the fake Chromium note whether the helper listened on the
+        test's port while it ran."""
         flatpak = self.deck.bin / "flatpak"
         flatpak.write_text(flatpak.read_text().replace(
             "    run)\n",
@@ -579,9 +593,27 @@ class Launcher(unittest.TestCase):
             " && touch \"$FAKE/helper-up\"\n"
             "        for _ in $(seq 200); do [ -f \"$FAKE/helper-up\" ] && break; sleep 0;"
             f" (exec 3<>/dev/tcp/127.0.0.1/{self.port}) 2>/dev/null && touch \"$FAKE/helper-up\"; done\n"))
+
+    def test_keyboard_helper_runs_while_twitch_runs_and_stops_after(self):
+        listening = self.listening
+        self.report_helper()
         self.launch()
         self.assertTrue((self.deck.fake / "helper-up").exists(), "helper never listened")
         self.assertTrue(wait_for(lambda: not listening()), "helper still running after the launcher")
+
+    def test_port_in_the_settings_file_is_ignored(self):
+        # the add-on can't follow a moved port, so twitch.conf can't move it
+        self.conf.write_text(f"PORT={free_port()}\n")
+        self.report_helper()
+        self.launch()
+        self.assertTrue((self.deck.fake / "helper-up").exists(), "helper not on the launcher's own port")
+
+    def test_add_on_and_launcher_agree_on_the_port(self):
+        background = (REPO / "deck/osk-extension/background.js").read_text()
+        launcher = (REPO / "deck/bin/twitch").read_text()
+        add_on_port = re.search(r"http://127\.0\.0\.1:(\d+)/open", background).group(1)
+        launcher_port = re.search(r'^PORT="\$\{DECK_TV_TEST_PORT:-(\d+)\}"$', launcher, re.M).group(1)
+        self.assertEqual(add_on_port, launcher_port)
 
 
 if __name__ == "__main__":

@@ -66,6 +66,10 @@ curl -X POST http://127.0.0.1:47811/open              # should open the keyboard
 grep -a 'open/keyboard' ~/.local/share/Steam/logs/console_log.txt | tail -3
 ```
 
+If `curl` gets no answer and no helper is running, another program may be
+using port 47811, which the helper needs (it is fixed: the add-on posts
+there). Check with `ss -ltnp | grep 47811` while Twitch runs.
+
 If `curl` opens the keyboard but tapping a field doesn't, the add-on isn't
 loaded or is out of date: see
 [Dragging selects text instead of scrolling](#dragging-selects-text-instead-of-scrolling).

@@ -56,7 +56,7 @@ if (window.top === window) {
   const CARD_AREA = 10000; // px²: a target this big is a card's picture...
   const CARD_TEXT = 110; // px: ...and small targets this far below it belong to it
   const SEEK_STEPS = [[0, 10], [2000, 30], [5000, 60]]; // [held ms, seconds]
-  const REPEAT_DELAY = 400; // ms held before a seek button repeats
+  const REPEAT_DELAY = 400; // ms a D-pad direction is held before it repeats
   const REPEAT_EVERY = 250;
   const SEEK_COMMIT = 600; // ms after the last seek press before the jump
 
@@ -454,7 +454,7 @@ if (window.top === window) {
     }
   }
 
-  // Poll the controller each frame; act on a press, and repeat the seek
+  // Poll the controller each frame; act on a press, and repeat the D-pad
   // buttons while they are held.
   const held = new Map(); // "pad:button" -> { since, next }
   let polling = false;

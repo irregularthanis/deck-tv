@@ -7,7 +7,6 @@ set -u
 
 DECK_TV="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
 CHROMIUM_DATA="$HOME/.var/app/org.chromium.Chromium/deck-tv"
-PORT=47811  # the add-on's background.js posts to this port
 URL="https://m.twitch.tv/"
 SCALE=1.5
 # A phone browser's identity, so Twitch serves its touch-first mobile site.
@@ -20,6 +19,9 @@ EXTRA_FLAGS=()  # more Chromium flags, e.g. from twitch.conf
 # shellcheck source=/dev/null  # the user's own settings file
 [ -f "$HOME/.config/deck-tv/twitch.conf" ] && . "$HOME/.config/deck-tv/twitch.conf"
 URL="${1:-$URL}"
+# The keyboard helper's port, set after twitch.conf: not a setting, since the
+# add-on's background.js always posts to 47811. (The tests move it.)
+PORT="${DECK_TV_TEST_PORT:-47811}"
 
 touch_mode() {
     DISPLAY=:0 xprop -root -f STEAM_TOUCH_CLICK_MODE 32c -set STEAM_TOUCH_CLICK_MODE "$1" 2>/dev/null

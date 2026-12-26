@@ -66,6 +66,12 @@ test("Browse: the search box", async () => {
   assert.ok(await has(`document.querySelector(__T.searchBox)`), "no searchBox on Browse");
 });
 
+test("browsePath: loading it shows the search box too", async () => {
+  await visit("/");
+  await visit(await browser.eval("__T.browsePath"));
+  assert.ok(await has(`document.querySelector(__T.searchBox)`), "no searchBox at TWITCH.browsePath");
+});
+
 test("a live channel can be found", async () => {
   await visit("/directory/all");
   // Stream cards link to the channel's home page, /<channel>/home.
@@ -80,6 +86,11 @@ test("live channel: a live video, chat, and the player controls", async (t) => {
   assert.ok(await has(`[...document.querySelectorAll("video")].some((v) => !Number.isFinite(v.duration))`, 15000),
     `no live <video> on /${channel}`);
   assert.ok(await has(`document.querySelector(__T.skip)`), "the chat selectors in TWITCH.skip match nothing");
+  // TWITCH.skip lists two selectors, and either one passes the line above.
+  // Signed out, Twitch shows chat's lines but not its input box or the Cheer
+  // and Emote buttons (skipNames), so only the lines can be checked here.
+  assert.ok(await has(`__T.skip.includes('[data-a-target="chat-scroller"]') && document.querySelector('[data-a-target="chat-scroller"]')`),
+    "chat's lines are no longer TWITCH.skip's chat-scroller");
   assert.ok(await has(`__byName(__T.showControls)`), "no showControls button");
   await browser.eval(`__byName(__T.showControls).click(); true`);
   assert.ok(await has(`document.querySelector(__T.controls)`, 3000), "showControls didn't bring up TWITCH.controls");

@@ -54,10 +54,17 @@ def main():
     parser.add_argument("--port", type=int, default=47811)
     parser.add_argument("--parent", type=int, default=os.getppid())
     args = parser.parse_args()
-    try:
-        server = http.server.ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
-    except OSError:
-        return  # a helper from an earlier launch is still serving
+    # A helper from an earlier launch may still hold the port for up to two
+    # seconds, until it notices its launcher is gone: wait for it to go.
+    server = None
+    for _ in range(30):
+        try:
+            server = http.server.ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
+            break
+        except OSError:
+            time.sleep(0.1)
+    if server is None:
+        return  # another helper serves this port and isn't going away
     threading.Thread(target=watch_parent, args=(args.parent, server),
                      daemon=True).start()
     server.serve_forever()

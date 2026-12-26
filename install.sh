@@ -18,6 +18,13 @@ if [ $# -gt 0 ] && [ "${1#-}" = "$1" ]; then
 fi
 here="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
 
+for arg in "$@"; do
+    case "$arg" in
+        --restart-steam | --youtube) ;;
+        *) sed -n '2,/^[^#]/s/^# \{0,1\}//p' "$0"; exit 2 ;;
+    esac
+done
+
 ssh=(ssh)
 [ -n "${SSHPASS:-}" ] && ssh=(sshpass -e ssh)
 
