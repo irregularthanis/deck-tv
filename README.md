@@ -114,7 +114,24 @@ Game Mode can stay open while it runs.
 
 ### Controller
 
-While a video plays:
+The controller works like a TV app's remote, in two modes.
+
+**Browsing** (lists, menus, the search page): the D-pad moves a purple
+highlight, as on a TV.
+
+| Button | Does |
+| --- | --- |
+| **D-pad** | Move the highlight (hold to keep moving). A card counts as one item; chat is skipped |
+| **A** | Press the highlighted item (on a text field: the Steam keyboard opens) |
+| **B** | Back |
+| **Y** | Search: opens Browse with the search box and the Steam keyboard |
+| **X** | On a channel: stream info (viewers, time live), with the channel's home page highlighted: **A** opens the profile and its videos. **X** again closes it |
+| **L1 / R1** | Back / forward |
+
+A touch on the screen hides the highlight; the next D-pad press brings it
+back.
+
+**Watching** (a video plays and nothing is highlighted):
 
 | Button | Does |
 | --- | --- |
@@ -124,6 +141,9 @@ While a video plays:
 | **View / Menu** (⧉ / ☰) | Player volume down / up |
 | **L3** (click the left stick) | Mute / unmute |
 | **R3** (click the right stick) | Hide / show chat |
+| **D-pad up / down** | Bring up Twitch's player controls (Settings for quality, pause, mute, chat, full screen) and highlight them and the buttons beside the player (Follow…). Then the D-pad moves, **A** presses, **B** puts it all away again; it also goes away after five seconds |
+| **X** | Stream info, as above |
+| **Y** | Search |
 | **L1 / R1** | Back / forward (on every page) |
 
 Touch, the trackpads and the Deck's own volume buttons work as before.

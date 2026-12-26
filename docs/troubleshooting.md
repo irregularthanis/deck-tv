@@ -85,7 +85,14 @@ loaded or is out of date: see
 - Check that L1 and R1 work first (see above): the same controller access
   is needed.
 - The player buttons only act while a video fills most of the page, not on
-  lists or channel pages without a stream playing.
+  lists or channel pages without a stream playing. With the highlight up
+  over a video, the D-pad and A work the highlight: press B to get back to
+  the player.
+- Twitch's **Share** button does nothing on the Deck: it needs a phone's
+  share sheet, which Chromium on Linux doesn't have.
+- **X** opens stream info only on a channel page, where Twitch has it.
+- If the highlight skips something you want, or lands on chat, Twitch has
+  changed its page: please open an issue, with the page's address.
 - D-pad left and right only seek in past broadcasts and clips; live
   streams show a **Live** tag instead.
 - If R3 stopped hiding chat after a Twitch update, Twitch has renamed its

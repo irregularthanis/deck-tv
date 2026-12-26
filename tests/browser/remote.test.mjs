@@ -251,8 +251,9 @@ test.describe("live stream", () => {
 test.describe("pages without a video being watched", () => {
   beforeEach(() => browser.open("list.html"));
 
+  // A, B and the D-pad act on lists since the navigation (see navigation.test.mjs).
   test("player buttons do nothing", async () => {
-    for (const b of [BUTTON.A, BUTTON.B, BUTTON.L3, BUTTON.MENU, BUTTON.RIGHT]) await browser.tap(b);
+    for (const b of [BUTTON.L3, BUTTON.MENU, BUTTON.VIEW, BUTTON.R3]) await browser.tap(b);
     await sleep(SETTLE);
     assert.deepEqual(await browser.eval("window.__history"), []);
     assert.equal(await video("muted"), true);

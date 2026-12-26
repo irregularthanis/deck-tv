@@ -55,8 +55,15 @@ export async function launch() {
     "--allow-file-access-from-files", "about:blank",
   ], { stdio: "ignore" });
 
+  // Chrome can take a while to start on a busy CI machine. If it doesn't,
+  // stop it: a Chrome left running keeps the test run from ever ending.
   const portFile = join(profile, "DevToolsActivePort");
-  for (let i = 0; i < 100 && !existsSync(portFile); i++) await sleep(100);
+  for (let i = 0; i < 300 && !existsSync(portFile) && proc.exitCode === null; i++) await sleep(100);
+  if (!existsSync(portFile)) {
+    proc.kill("SIGKILL");
+    rmSync(profile, { recursive: true, force: true });
+    throw new Error(`Chrome did not start within 30 s (${chrome})`);
+  }
   const port = readFileSync(portFile, "utf8").split("\n")[0];
   const targets = await (await fetch(`http://127.0.0.1:${port}/json`)).json();
   const page = targets.find((t) => t.type === "page");
@@ -122,6 +129,17 @@ export async function launch() {
     overlay: (box) => browser.eval(`(() => {
       const el = document.querySelector("deck-tv-remote")?.shadowRoot.getElementById(${JSON.stringify(box)});
       return el && el.classList.contains("on") ? el.textContent.trim() : "";
+    })()`),
+    // data-test of the element the highlight ring is around, or null.
+    highlighted: () => browser.eval(`(() => {
+      const ring = document.querySelector("deck-tv-remote")?.shadowRoot.getElementById("ring");
+      if (!ring || !ring.classList.contains("on")) return null;
+      const r = ring.getBoundingClientRect();
+      const hit = [...document.querySelectorAll("[data-test]")].find((el) => {
+        const e = el.getBoundingClientRect();
+        return Math.abs(r.left + 5 - e.left) < 2 && Math.abs(r.top + 5 - e.top) < 2 && Math.abs(r.width - 10 - e.width) < 2;
+      });
+      return hit ? hit.dataset.test : "(unknown)";
     })()`),
     async close() {
       ws.close();

@@ -1,0 +1,8 @@
+<!DOCTYPE html>
+<title>Browse</title>
+<!-- Shaped like Twitch's Browse page: a search box, then a grid. -->
+<style>body { margin: 0; font: 14px sans-serif; } input { width: 800px; margin: 16px; height: 40px; }
+  .grid a { display: inline-block; width: 195px; height: 261px; margin: 4px; background: #446; }</style>
+<input type="search" placeholder="Search" data-test="search">
+<div class="grid"><a href="#c1" data-test="cat-1"></a><a href="#c2" data-test="cat-2"></a><a href="#c3" data-test="cat-3"></a><a href="#c4" data-test="cat-4"></a></div>
+<script>addEventListener("click", (e) => { if (e.target.closest("a")) e.preventDefault(); });</script>
